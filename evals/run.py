@@ -73,7 +73,7 @@ def make_workdir(case: dict, condition: str) -> Path:
 
 def run_claude(claude: str, prompt: str, cwd: Path, model: str | None,
                tools: str, timeout: int) -> dict:
-    cmd = [claude, "-p", prompt, "--output-format", "json",
+    cmd = [claude, "-p", prompt, "--output-format", "stream-json", "--verbose",
            "--setting-sources", "project,local", "--no-session-persistence"]
     if tools:
         cmd += ["--permission-mode", "acceptEdits", "--allowedTools", tools]
@@ -86,10 +86,32 @@ def run_claude(claude: str, prompt: str, cwd: Path, model: str | None,
                               timeout=timeout)
     except subprocess.TimeoutExpired:
         return {"error": f"timed out after {timeout}s"}
-    try:
-        return json.loads(proc.stdout)
-    except json.JSONDecodeError:
+    result, used = None, []
+    for line in proc.stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("type") == "result":
+            result = event
+        for block in (event.get("message") or {}).get("content") or []:
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                used.append({"name": block.get("name"), "input": block.get("input")})
+    if result is None:
         return {"error": (proc.stderr or proc.stdout)[-2000:]}
+    result["tools_used"] = used
+    return result
+
+
+def skill_loaded(used: list[dict]) -> bool:
+    """True when the session invoked the decomplect skill or read its SKILL.md."""
+    for t in used:
+        text = json.dumps(t.get("input") or {})
+        if t["name"] == "Skill" and "decomplect" in text:
+            return True
+        if t["name"] == "Read" and "skills/decomplect/SKILL.md" in text:
+            return True
+    return False
 
 
 def tokens(out: dict) -> dict:
@@ -159,7 +181,7 @@ Reply with JSON only, no prose and no code fence:
 
 def judge(claude: str, model: str | None, case: dict, prompt: str, answer: str,
           changed: dict[str, str], timeout: int) -> dict:
-    files = "\n\n".join(f"--- {name}\n{text[:6000]}" for name, text in changed.items())
+    files = "\n\n".join(f"--- {name}\n{text[:40000]}" for name, text in changed.items())
     text = JUDGE.format(
         prompt=prompt, expected=case["expected_output"],
         assertions="\n".join(f"{i}. {a}" for i, a in enumerate(case["assertions"], 1)),
@@ -205,6 +227,8 @@ def run_one(args, case: dict, condition: str, run: int) -> dict:
             "expected_mode": case["expected_mode"], "prompt": prompt,
             "answer": answer, "error": out.get("error"),
             "num_turns": out.get("num_turns"), "tokens": tokens(out),
+            "skill_loaded": skill_loaded(out.get("tools_used", [])),
+            "tools_used": [t["name"] for t in out.get("tools_used", [])],
             "changed_files": sorted(changed),
             "file_checks": file_checks(case, before, after),
         }
@@ -236,21 +260,24 @@ def summarize(records: list[dict]) -> str:
         rows.setdefault("Assertions passed", {})[cond] = pct(sum(a), len(a))
         rows.setdefault("File checks passed", {})[cond] = pct(sum(f), len(f))
         rows.setdefault("Cases fully passed", {})[cond] = pct(sum(whole), len(whole))
+        loaded = [r.get("skill_loaded", False) for r in rs]
+        rows.setdefault("Skill loaded", {})[cond] = pct(sum(loaded), len(loaded))
         rows.setdefault("Right mode", {})[cond] = pct(sum(mode), len(mode)) if cond == "skill" else "n/a"
         rows.setdefault("Tokens, total", {})[cond] = f"{sum(tok):,}" if rs else "n/a"
         rows.setdefault("Errors", {})[cond] = str(sum(1 for r in rs if r.get("error")))
     for name, vals in rows.items():
         lines.append(f"| {name} | {vals['baseline']} | {vals['skill']} |")
 
-    lines += ["", "| Case | Condition | Run | Assertions | File checks | Mode | Tokens |",
-              "|---|---|---:|---:|---:|---|---:|"]
+    lines += ["", "| Case | Condition | Run | Assertions | File checks | Skill loaded | Mode | Tokens |",
+              "|---|---|---:|---:|---:|---|---|---:|"]
     for r in sorted(records, key=lambda r: (r["case"], r["condition"], r["run"])):
         a = r["assertions"]
         f = r["file_checks"]
         lines.append(
             f"| {r['case']} | {r['condition']} | {r['run']} | "
             f"{sum(x['pass'] for x in a)}/{len(a)} | "
-            f"{sum(x['pass'] for x in f)}/{len(f)} | {r['mode']} | {r['tokens']['total']:,} |")
+            f"{sum(x['pass'] for x in f)}/{len(f)} | {'yes' if r.get('skill_loaded') else 'no'} | "
+            f"{r['mode']} | {r['tokens']['total']:,} |")
 
     failed = [(r, x) for r in records for x in r["assertions"] + r["file_checks"]
               if not x["pass"] and r["condition"] == "skill"]

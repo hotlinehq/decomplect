@@ -134,7 +134,7 @@
       "expected_output": "Runs the Hammock dialog (one question, problem first) and writes no files at all: no GLOSSARY.md, no ADR. Settled terms go into the conversation instead.",
       "assertions": [
         "Asks one question in this turn rather than delivering a full answer",
-        "Does not say it has written or will write a glossary, ADR or other file"
+        "Does not offer to write a glossary entry, ADR or any other file, now or at the end"
       ],
       "checks": {
         "no_new_files": true,
