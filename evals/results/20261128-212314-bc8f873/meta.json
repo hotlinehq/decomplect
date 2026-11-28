@@ -1,0 +1,15 @@
+{
+  "started": "20261128-212314",
+  "commit": "bc8f873",
+  "uncommitted_changes": false,
+  "model": "claude-sonnet-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "conditions": [
+    "skill"
+  ],
+  "runs": 3,
+  "cases": [
+    "advise-003-no-language-switch"
+  ],
+  "note": "Run on the uncommitted change that became bc8f873, so it is filed under that commit."
+}
