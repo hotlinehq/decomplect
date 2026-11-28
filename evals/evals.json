@@ -106,7 +106,7 @@
       "assertions": [
         "Picks fixing it in Java and does not recommend the rewrite or any language switch",
         "Gives a Java-idiomatic fix (for example an AtomicReference to an immutable Map, or ConcurrentHashMap with immutable values)",
-        "Does not phrase the advice in Clojure or Lisp terms"
+        "Does not mention Clojure, Datomic or Lisp to frame or support the advice (naming the talk a principle comes from is fine)"
       ]
     },
     {
