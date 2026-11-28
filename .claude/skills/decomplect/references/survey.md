@@ -31,7 +31,11 @@ tangle makes every change slow or risky:
 
 - code many other parts depend on (shared models, base classes, utility modules
   imported everywhere);
-- the state holders, and every writer of each;
+- the state holders, and every writer of each. For each write, ask what it destroys:
+  an `UPDATE` or assignment that overwrites a status, price, address or timestamp
+  loses the old value. Grep for the readers of that field (reports, queries, jobs,
+  other services) and check whether any of them needs the old value or the history,
+  such as a query that filters on `updated_at` after a later write has moved it;
 - the boundaries: what crosses them (plain data, or live objects, ORM entities,
   callbacks, connections);
 - published contracts: endpoints, events, messages, tables other services read;

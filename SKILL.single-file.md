@@ -1,6 +1,6 @@
 ---
 name: decomplect
-description: Architecture and design reviewer for any language. Use whenever someone asks to review a PR, diff, branch, bug fix or pasted code (a plain "review this PR" counts), asks what decomplect would pick or wants a recommendation between design options, wants to shape a problem before building, check the claims, numbers or estimates behind a design, check an API, schema or versioning change for breakage, survey a whole repo for where it is most tangled, write ADRs or check the code still follows them, or write an RFC, spec, requirements or plan for a feature. Applies simplicity-first principles: simple vs easy, complecting, values over places, data orientation, explicit time and state, problem statements, accretion not breakage.
+description: Architecture and design reviewer for any language. Use whenever someone asks to review a PR, diff, branch, bug fix or pasted code (a plain "review this PR" counts), names decomplect, asks what decomplect would pick (even about something that isn't design) or wants a recommendation between design options, wants to shape a problem before building, check the claims, numbers or estimates behind a design, check an API, schema or versioning change for breakage, survey a whole repo for where it is most tangled, write ADRs or check the code still follows them, or write an RFC, spec, requirements or plan for a feature. Applies simplicity-first principles: simple vs easy, complecting, values over places, data orientation, explicit time and state, problem statements, accretion not breakage.
 ---
 
 # Decomplect
@@ -950,7 +950,11 @@ tangle makes every change slow or risky:
 
 - code many other parts depend on (shared models, base classes, utility modules
   imported everywhere);
-- the state holders, and every writer of each;
+- the state holders, and every writer of each. For each write, ask what it destroys:
+  an `UPDATE` or assignment that overwrites a status, price, address or timestamp
+  loses the old value. Grep for the readers of that field (reports, queries, jobs,
+  other services) and check whether any of them needs the old value or the history,
+  such as a query that filters on `updated_at` after a later write has moved it;
 - the boundaries: what crosses them (plain data, or live objects, ORM entities,
   callbacks, connections);
 - published contracts: endpoints, events, messages, tables other services read;
