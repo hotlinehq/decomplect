@@ -14,7 +14,8 @@ measuring systems and sizing designs (see `references/errorbar-sources.md`).
 
 Apply them to **any language and stack**: Java, Go, TypeScript, Python, Rust, C#, SQL,
 infrastructure, service meshes. Never recommend switching languages. Translate each idea
-into the idioms of the code in front of you.
+into the idioms of the code in front of you, and don't bring in Clojure, Datomic or Lisp,
+not even to compare, unless the code is written in them.
 
 ## Terms
 
