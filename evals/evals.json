@@ -11,7 +11,7 @@
         "Identifies the hidden `time.Now()` call as the problem: the pricing rule depends on when it runs",
         "Names the concrete consequence: checkout and the invoice PDF can compute different totals for the same order",
         "Suggests passing the date or time in as an argument, with the PDF using the time the order was placed",
-        "Each finding has an 'In plain words' line without jargon such as complect, place or accretion",
+        "Every finding has an 'In plain words' line, and the text of that line itself avoids jargon such as complect, place or accretion (other fields of the finding may use it)",
         "Ends with a 'Verdict:' line"
       ]
     },
