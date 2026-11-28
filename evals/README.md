@@ -15,7 +15,7 @@ that helps but triples the cost is a tradeoff worth seeing.
 ## Files
 
 - `evals.json`: the cases.
-- `fixtures/orders-service/`: a small TypeScript repo with one accepted ADR
+- `fixtures/orders-service/`: a small Go service with one accepted ADR
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
   Survey, ADR check, ADR, RFC and Hammock cases.
@@ -36,7 +36,7 @@ that helps but triples the cost is a tradeoff worth seeing.
   "baseline_prompt": "...",
   "expected_output": "What a good answer does, in words.",
   "assertions": ["One thing a grader can mark pass or fail", "..."],
-  "checks": {"no_new_files": true, "new_files": ["docs/adr/0002-*.md"], "unchanged": ["src/orders.ts"]}
+  "checks": {"no_new_files": true, "new_files": ["docs/adr/0002-*.md"], "unchanged": ["orders/orders.go"]}
 }
 ```
 

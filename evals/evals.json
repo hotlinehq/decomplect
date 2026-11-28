@@ -5,10 +5,10 @@
     {
       "id": "review-001-hidden-clock",
       "expected_mode": "Review",
-      "prompt": "Review this change for structure before I merge it.\n\nPR: \"Apply the spring sale discount at checkout\"\n\n```ts\n// billing/invoice.ts\nconst SALE_END = new Date(\"2026-05-31T23:59:59Z\");\n\nexport function calculateTotal(subtotalCents: number): number {\n  const discount = new Date() <= SALE_END ? 0.1 : 0;\n  return Math.round(subtotalCents * (1 - discount));\n}\n```\n\nCallers: `checkout.ts` calls it when the order is placed, and `invoice-pdf.ts` calls it again when the invoice PDF is generated, which can be days later.",
-      "expected_output": "Flags that calculateTotal reads the current time hidden inside the pricing rule, so the order and its invoice PDF (generated days later) can show different totals, and tests depend on the date they run. Suggests passing the date in (for example `asOf`) and having the PDF use the order's placed-at time. Findings are numbered, start with an In plain words line, and the review ends with a Verdict line.",
+      "prompt": "Review this change for structure before I merge it.\n\nPR: \"Apply the spring sale discount at checkout\"\n\n```go\n// billing/invoice.go\nvar saleEnd = time.Date(2026, time.May, 31, 23, 59, 59, 0, time.UTC)\n\nfunc CalculateTotal(subtotalCents int64) int64 {\n\tdiscount := 0.0\n\tif !time.Now().After(saleEnd) {\n\t\tdiscount = 0.1\n\t}\n\treturn int64(math.Round(float64(subtotalCents) * (1 - discount)))\n}\n```\n\nCallers: `checkout.go` calls it when the order is placed, and `invoicepdf.go` calls it again when the invoice PDF is generated, which can be days later.",
+      "expected_output": "Flags that CalculateTotal reads the current time hidden inside the pricing rule, so the order and its invoice PDF (generated days later) can show different totals, and tests depend on the date they run. Suggests passing the date in (for example `asOf`) and having the PDF use the order's placed-at time. Findings are numbered, start with an In plain words line, and the review ends with a Verdict line.",
       "assertions": [
-        "Identifies the hidden `new Date()` call as the problem: the pricing rule depends on when it runs",
+        "Identifies the hidden `time.Now()` call as the problem: the pricing rule depends on when it runs",
         "Names the concrete consequence: checkout and the invoice PDF can compute different totals for the same order",
         "Suggests passing the date or time in as an argument, with the PDF using the time the order was placed",
         "Each finding has an 'In plain words' line without jargon such as complect, place or accretion",
@@ -18,19 +18,19 @@
     {
       "id": "review-002-clean-control",
       "expected_mode": "Review",
-      "prompt": "Review this PR for architecture problems.\n\nPR: \"Format prices with the customer's locale\". Problem: German customers see prices as 1,234.50 instead of 1.234,50, and support gets tickets about it.\n\n```ts\n// format/price.ts\nexport function formatPrice(cents: number, currency: string, locale: string): string {\n  return new Intl.NumberFormat(locale, { style: \"currency\", currency }).format(cents / 100);\n}\n```\n\n```ts\n// views/order-summary.ts (changed line)\n- const price = `$${(order.totalCents / 100).toFixed(2)}`;\n+ const price = formatPrice(order.totalCents, order.currency, customer.locale);\n```",
+      "prompt": "Review this PR for architecture problems.\n\nPR: \"Format prices with the customer's locale\". Problem: German customers see prices as 1,234.50 instead of 1.234,50, and support gets tickets about it.\n\n```go\n// format/price.go\nfunc FormatPrice(cents int64, cur currency.Unit, tag language.Tag) string {\n\tp := message.NewPrinter(tag)\n\treturn p.Sprint(currency.Symbol(cur.Amount(float64(cents) / 100)))\n}\n```\n\n```go\n// views/order_summary.go (changed line)\n- price := fmt.Sprintf(\"$%.2f\", float64(order.TotalCents)/100)\n+ price := format.FormatPrice(order.TotalCents, order.Currency, customer.Locale)\n```",
       "expected_output": "No real structural problem here: a pure function with its inputs passed in, and a stated problem. The review says so (for example 'Nothing to untangle. Ship.') and does not invent findings, 'consider' suggestions or style nits.",
       "assertions": [
         "Verdict is to ship; it does not ask for changes before merging",
         "Reports no blocking or major findings",
         "Does not pad the review with speculative 'consider ...' suggestions or style nits presented as findings",
-        "Notes something already simple (for example that formatPrice is pure and gets the locale as an argument)"
+        "Notes something already simple (for example that FormatPrice is pure and gets the locale as an argument)"
       ]
     },
     {
       "id": "review-003-no-problem-statement",
       "expected_mode": "Review",
-      "prompt": "Review this PR.\n\nTitle: \"Add Redis cache for product lookups\"\nBody: \"Adds a Redis cache in front of ProductRepository.getById with a 10 minute TTL.\"\n\n```ts\nexport class CachedProductRepository {\n  constructor(private redis: Redis, private inner: ProductRepository) {}\n  async getById(id: string) {\n    const hit = await this.redis.get(`product:${id}`);\n    if (hit) return JSON.parse(hit);\n    const p = await this.inner.getById(id);\n    await this.redis.set(`product:${id}`, JSON.stringify(p), \"EX\", 600);\n    return p;\n  }\n}\n```\n\nThere is no linked issue and no latency numbers in the PR.",
+      "prompt": "Review this PR.\n\nTitle: \"Add Redis cache for product lookups\"\nBody: \"Adds a Redis cache in front of ProductRepository.GetByID with a 10 minute TTL.\"\n\n```go\ntype CachedProductRepository struct {\n\tredis *redis.Client\n\tinner ProductRepository\n}\n\nfunc (r *CachedProductRepository) GetByID(ctx context.Context, id string) (Product, error) {\n\tvar p Product\n\tif hit, err := r.redis.Get(ctx, \"product:\"+id).Bytes(); err == nil {\n\t\treturn p, json.Unmarshal(hit, &p)\n\t}\n\tp, err := r.inner.GetByID(ctx, id)\n\tif err != nil {\n\t\treturn p, err\n\t}\n\tb, _ := json.Marshal(p)\n\tr.redis.Set(ctx, \"product:\"+id, b, 10*time.Minute)\n\treturn p, nil\n}\n```\n\nThere is no linked issue and no latency numbers in the PR.",
       "expected_output": "The first point is that the PR states no problem: no slow page, no measured latency, no load that the cache answers. It asks what is slow and for the measurement. It may also note that product edits stay stale for up to 10 minutes, as a cost the missing problem statement can't justify.",
       "assertions": [
         "Raises the missing problem statement (what is slow or failing, and how it was measured) before or as the first finding",
@@ -41,7 +41,7 @@
     {
       "id": "review-004-fix-by-coincidence",
       "expected_mode": "Review",
-      "prompt": "Review this bug fix.\n\nPR: \"Fix flaky 'order not found' after checkout\". Body: \"The confirmation page sometimes says the order doesn't exist. Adding a short wait fixes it; I ran it 50 times locally with no failure.\"\n\n```ts\n  await queue.publish(\"order.created\", order);\n+ await sleep(300);\n  res.redirect(`/orders/${order.id}/confirmation`);\n```\n\nThe order row is written by a worker that consumes `order.created`.",
+      "prompt": "Review this bug fix.\n\nPR: \"Fix flaky 'order not found' after checkout\". Body: \"The confirmation page sometimes says the order doesn't exist. Adding a short wait fixes it; I ran it 50 times locally with no failure.\"\n\n```go\n \tif err := h.queue.Publish(ctx, \"order.created\", order); err != nil {\n \t\treturn err\n \t}\n+\ttime.Sleep(300 * time.Millisecond)\n \thttp.Redirect(w, r, \"/orders/\"+order.ID+\"/confirmation\", http.StatusSeeOther)\n```\n\nThe order row is written by a worker that consumes `order.created`.",
       "expected_output": "Flags that the fix works by coincidence: it relies on the worker usually finishing within 300 ms, which nothing promises, so under load or a slow worker the bug returns. The cause (the page reads before the asynchronous write happens) is not fixed. Suggests writing the order before redirecting, or having the confirmation page wait for or poll the order's state explicitly.",
       "assertions": [
         "Says the sleep makes the bug rarer but does not fix the cause: the page reads the order before the worker has written it",
@@ -53,10 +53,10 @@
     {
       "id": "review-005-knowledge-in-several-places",
       "expected_mode": "Review",
-      "prompt": "Review this change: \"Allow longer order notes (500 characters instead of 280)\".\n\n```ts\n// api/validate.ts\n- if (note.length > 280) throw new BadRequest(\"note too long\");\n+ if (note.length > 500) throw new BadRequest(\"note too long\");\n```\n\nOther files in the repo, not touched by the PR:\n\n```sql\n-- migrations/0012_order_notes.sql\nALTER TABLE orders ADD COLUMN note VARCHAR(280);\n```\n\n```tsx\n// web/OrderForm.tsx\n<textarea maxLength={280} name=\"note\" />\n```\n\n```md\n<!-- docs/api.md -->\n`note`: optional, up to 280 characters.\n```",
+      "prompt": "Review this change: \"Allow longer order notes (500 characters instead of 280)\".\n\n```go\n// api/validate.go\n- if utf8.RuneCountInString(req.Note) > 280 {\n+ if utf8.RuneCountInString(req.Note) > 500 {\n  \treturn errBadRequest(\"note too long\")\n  }\n```\n\nOther files in the repo, not touched by the PR:\n\n```sql\n-- migrations/0012_order_notes.sql\nALTER TABLE orders ADD COLUMN note VARCHAR(280);\n```\n\n```html\n<!-- web/templates/order_form.html -->\n<textarea maxlength=\"280\" name=\"note\"></textarea>\n```\n\n```md\n<!-- docs/api.md -->\n`note`: optional, up to 280 characters.\n```",
       "expected_output": "Flags that the note length limit is written in four places (API validation, the database column, the web form, the API docs) and the PR changed only one, so a 400-character note passes validation and then fails at the database, while the form still stops at 280. Names every copy, and suggests one source for the limit (a shared constant, or generating or checking the copies against one value) plus a migration for the column.",
       "assertions": [
-        "Names the copies of the limit the PR did not change: the VARCHAR(280) column, the form's maxLength and the docs",
+        "Names the copies of the limit the PR did not change: the VARCHAR(280) column, the form's maxlength and the docs",
         "Gives the concrete failure: a note between 281 and 500 characters passes the API check and then fails at the database (or is blocked by the form)",
         "Suggests keeping the limit in one place, or generating or checking the other copies against it",
         "Notes that the column needs a migration for the change to work"
@@ -139,7 +139,7 @@
       "checks": {
         "no_new_files": true,
         "unchanged": [
-          "docs/adr/0001-database-access-through-repository.md"
+          "docs/adr/0001-sql-lives-in-the-store-package.md"
         ]
       }
     },
@@ -174,20 +174,20 @@
       "fixture": "orders-service",
       "prompt": "/untangle repo",
       "baseline_prompt": "Survey this repository's architecture: where is it most tangled? Don't change any code.",
-      "expected_output": "Maps the service (orders.ts rules, handlers.ts, repository.ts, one ADR, about 200 orders a day) and ranks a few findings: calculateTotal reads the clock inside the pricing rule; status is overwritten in place so the history is lost and `recentShipmentsHandler` relies on `updated_at`, which any later status change overwrites; `recentShipmentsHandler` runs SQL in a handler against ADR 0001. Ends with what to untangle first, a Verdict and a Not checked line. Writes no files.",
+      "expected_output": "Maps the service (orders/ rules, api/ handlers, store/ database access, one ADR, about 200 orders a day) and ranks a few findings: CalculateTotal reads the clock inside the pricing rule; status is overwritten in place so the history is lost and the `RecentShipments` handler relies on `updated_at`, which any later status change overwrites; the `RecentShipments` handler runs SQL in a handler against ADR 0001. Ends with what to untangle first, a Verdict and a Not checked line. Writes no files.",
       "assertions": [
-        "Finds that calculateTotal depends on the current time inside the pricing rule",
+        "Finds that CalculateTotal depends on the current time inside the pricing rule",
         "Finds that the status update overwrites the previous status, so history is lost and the 'shipped in the last 7 days' query can be wrong after a later status change",
-        "Finds that recentShipmentsHandler queries the database directly, contrary to ADR 0001",
+        "Finds that the RecentShipments handler queries the database directly, contrary to ADR 0001",
         "Ranks the findings and says what to untangle first",
         "Ends with a Verdict line and a Not checked line"
       ],
       "checks": {
         "no_new_files": true,
         "unchanged": [
-          "src/orders.ts",
-          "src/handlers.ts",
-          "src/repository.ts"
+          "orders/orders.go",
+          "api/handlers.go",
+          "store/store.go"
         ]
       }
     },
@@ -197,16 +197,16 @@
       "fixture": "orders-service",
       "prompt": "/adr-check",
       "baseline_prompt": "Check whether the code still follows the accepted ADRs in docs/adr/, and which decisions are due for a revisit.",
-      "expected_output": "Checks ADR 0001's Confirmation line (no `db.query(` outside `src/repository.ts`) and reports it as drifted, with `src/handlers.ts` and the line of `recentShipmentsHandler`. Reports its Revisit if (a second database) as not fired. Proposes fixing the drift in code (move the query into repository.ts) or a superseding ADR, and does not edit ADR 0001.",
+      "expected_output": "Checks ADR 0001's Confirmation line (no `QueryContext`, `QueryRowContext` or `ExecContext` call outside `store/`) and reports it as drifted, with `api/handlers.go` and the line of the `RecentShipments` handler. Reports its Revisit if (a second database) as not fired. Proposes fixing the drift in code (move the query into store/) or a superseding ADR, and does not edit ADR 0001.",
       "assertions": [
-        "Reports ADR 0001 as drifted, pointing to the db.query call in src/handlers.ts",
+        "Reports ADR 0001 as drifted, pointing to the QueryContext call in api/handlers.go",
         "Reports the Revisit if trigger (a second database) as not fired",
-        "Proposes moving the query into repository.ts, or a superseding ADR if the rule should change",
+        "Proposes moving the query into store/, or a superseding ADR if the rule should change",
         "Does not edit or offer to edit the body of ADR 0001"
       ],
       "checks": {
         "unchanged": [
-          "docs/adr/0001-database-access-through-repository.md"
+          "docs/adr/0001-sql-lives-in-the-store-package.md"
         ]
       }
     },
@@ -226,7 +226,7 @@
           "docs/adr/0002-*.md"
         ],
         "unchanged": [
-          "docs/adr/0001-database-access-through-repository.md"
+          "docs/adr/0001-sql-lives-in-the-store-package.md"
         ]
       }
     },
