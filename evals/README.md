@@ -19,8 +19,11 @@ that helps but triples the cost is a tradeoff worth seeing.
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
   Survey, ADR check, ADR, RFC and Hammock cases.
-- `run.py`: runs the cases with `claude -p`, grades them, writes
-  `results/<timestamp>/results.jsonl` and `summary.md`. Standard library only.
+- `run.py`: runs the cases with `claude -p`, grades them, and writes
+  `results/<timestamp>-<commit>/` with `meta.json`, `results.jsonl` and
+  `summary.md`. Standard library only.
+- `results/`: committed past runs, one folder per run, so a new run can be
+  compared with the last one.
 
 ## A case
 
@@ -69,24 +72,20 @@ The baseline runs with `--setting-sources project,local`, but a copy of the
 skill installed in `~/.claude/skills/` can still load. The runner warns when
 it finds one.
 
-## In CI
-
-`.github/workflows/evals.yml` runs the set after every merge to `main` that
-touches `.claude/` or `evals/`. It runs the skill condition only, once per case,
-and puts `summary.md` on the run's summary page, with the full results as an
-artifact. Scores never fail the job; it fails only when every session errors
-(for example, when the `ANTHROPIC_API_KEY` secret is missing). To compare with
-the baseline, or to repeat cases, start it by hand from the Actions tab with
-`conditions` set to `baseline,skill` and `runs` set to 3.
-
 ## When you change the skill
 
-1. Run the cases the change touches, with the skill, before and after the
-   change. One run per case is noisy; use `--runs 3` before trusting a
-   difference of one assertion.
-2. Run the whole set before a release, both conditions.
-3. When a review goes wrong in real use, add the case here first, then fix
-   the skill.
+Before opening a PR that changes `.claude/` or `evals/`:
+
+1. Commit the change, then run the whole set, both conditions, with the same
+   model as the last run in `results/` (see its `meta.json`), so the numbers
+   compare.
+2. Commit the new `results/<timestamp>-<commit>/` folder in the same PR.
+3. In the PR description, compare its `summary.md` with the previous run:
+   the top table, and any assertion that passed before and fails now.
+
+One run per case is noisy; use `--runs 3` on a case before trusting a change
+of one assertion. When a review goes wrong in real use, add the case here
+first, then fix the skill.
 
 Single runs are noisy and the grader is a model, so read the failed
 assertions in `summary.md` rather than only the percentages.

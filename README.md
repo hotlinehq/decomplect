@@ -173,7 +173,8 @@ to make it the format Claude uses for every plan or requirements file.
 
 `evals/` holds 17 cases, each a pitfall the skill should avoid, and a runner
 that runs each one with and without the skill, grades the answers and counts
-tokens. Run `python3 evals/run.py`; see [evals/README.md](evals/README.md).
+tokens. Run `python3 evals/run.py` before opening a PR that changes the skill,
+and commit the results in `evals/results/`; see [evals/README.md](evals/README.md).
 
 ## Notes
 

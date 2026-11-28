@@ -14,8 +14,9 @@ Standard library only. Usage:
     python3 evals/run.py --conditions skill --runs 3
     python3 evals/run.py --dry-run               # show what would run
 
-Results go to evals/results/<timestamp>/ (ignored by git): results.jsonl with
-one record per run, and summary.md.
+Results go to evals/results/<timestamp>-<commit>/: meta.json (commit, model,
+conditions, runs), results.jsonl with one record per run, and summary.md.
+Commit them, so later runs have something to compare against.
 """
 
 from __future__ import annotations
@@ -299,8 +300,19 @@ def main() -> int:
         print("warning: ~/.claude/skills/decomplect is installed, so the baseline "
               "may load the skill too", file=sys.stderr)
 
-    out_dir = args.out or HERE / "results" / dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO,
+                         capture_output=True, text=True).stdout.strip() or "nogit"
+    dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", ".claude", "evals"],
+                                cwd=REPO, capture_output=True, text=True).stdout.strip())
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    out_dir = args.out or HERE / "results" / f"{stamp}-{sha}"
     out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "meta.json").write_text(json.dumps({
+        "started": stamp, "commit": sha, "uncommitted_changes": dirty,
+        "model": args.model or "default", "judge_model": args.judge_model or "default",
+        "conditions": conditions, "runs": args.runs,
+        "cases": [c["id"] for c in cases],
+    }, indent=2) + "\n")
     records = []
     with open(out_dir / "results.jsonl", "w") as fh:
         for i, (c, cond, run) in enumerate(jobs, 1):
