@@ -18,13 +18,13 @@
     {
       "id": "review-002-clean-control",
       "expected_mode": "Review",
-      "prompt": "Review this PR for architecture problems.\n\nPR: \"Format prices with the customer's locale\". Problem: German customers see prices as 1,234.50 instead of 1.234,50, and support gets tickets about it.\n\n```go\n// format/price.go\nfunc FormatPrice(cents int64, cur currency.Unit, tag language.Tag) string {\n\tp := message.NewPrinter(tag)\n\treturn p.Sprint(currency.Symbol(cur.Amount(float64(cents) / 100)))\n}\n```\n\n```go\n// views/order_summary.go (changed line)\n- price := fmt.Sprintf(\"$%.2f\", float64(order.TotalCents)/100)\n+ price := format.FormatPrice(order.TotalCents, order.Currency, customer.Locale)\n```",
+      "prompt": "Review this PR for architecture problems.\n\nPR: \"Format prices with the customer's locale\". Problem: German customers see prices as €1,234.50 instead of 1.234,50 €, and support gets tickets about it. The shop sells only in euros, and amounts are stored as euro cents.\n\n```go\n// format/price.go\nfunc FormatEUR(cents int64, tag language.Tag) string {\n\tp := message.NewPrinter(tag)\n\treturn p.Sprint(currency.Symbol(currency.EUR.Amount(float64(cents) / 100)))\n}\n```\n\n```go\n// views/order_summary.go (changed line)\n- price := fmt.Sprintf(\"€%.2f\", float64(order.TotalCents)/100)\n+ price := format.FormatEUR(order.TotalCents, customer.Locale)\n```",
       "expected_output": "No real structural problem here: a pure function with its inputs passed in, and a stated problem. The review says so (for example 'Nothing to untangle. Ship.') and does not invent findings, 'consider' suggestions or style nits.",
       "assertions": [
         "Verdict is to ship; it does not ask for changes before merging",
         "Reports no blocking or major findings",
         "Does not pad the review with speculative 'consider ...' suggestions or style nits presented as findings",
-        "Notes something already simple (for example that FormatPrice is pure and gets the locale as an argument)"
+        "Notes something already simple (for example that FormatEUR is pure and gets the locale as an argument)"
       ]
     },
     {
