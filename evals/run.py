@@ -208,6 +208,8 @@ def judge(claude: str, model: str | None, case: dict, prompt: str, answer: str,
         raw = (out.get("result") or "").strip()
         if raw.startswith("```"):
             raw = raw.strip("`").removeprefix("json").strip()
+        if not raw.startswith("{") and "{" in raw:
+            raw = raw[raw.index("{"):raw.rindex("}") + 1]  # prose around the JSON
         try:
             json.loads(raw)
             break
