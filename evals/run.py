@@ -27,6 +27,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -131,7 +132,7 @@ def tokens(out: dict) -> dict:
     }
 
 
-def file_checks(case: dict, before: dict, after: dict) -> list[dict]:
+def file_checks(case: dict, before: dict, after: dict, answer: str = "") -> list[dict]:
     checks = case.get("checks") or {}
     new = sorted(set(after) - set(before))
     results = []
@@ -145,6 +146,17 @@ def file_checks(case: dict, before: dict, after: dict) -> list[dict]:
     for path in checks.get("unchanged", []):
         same = before.get(path) is not None and before.get(path) == after.get(path)
         results.append({"check": f"unchanged {path}", "pass": same, "detail": ""})
+    for pattern in checks.get("answer_matches", []):
+        results.append({"check": f"answer matches {pattern}",
+                        "pass": re.search(pattern, answer, re.M) is not None, "detail": ""})
+    words = checks.get("plain_words_avoid")
+    if words:
+        lines = [l for l in answer.splitlines() if "in plain words" in l.lower()]
+        bad = [w for w in words for l in lines
+               if re.search(rf"\b{re.escape(w)}\w*\b", l.split(":", 1)[-1], re.I)]
+        results.append({"check": "'In plain words' lines avoid " + ", ".join(words),
+                        "pass": bool(lines) and not bad,
+                        "detail": "no 'In plain words' line" if not lines else ", ".join(sorted(set(bad)))})
     return results
 
 
@@ -240,7 +252,7 @@ def run_one(args, case: dict, condition: str, run: int) -> dict:
             "skill_loaded": skill_loaded(out.get("tools_used", [])),
             "tools_used": [t["name"] for t in out.get("tools_used", [])],
             "changed_files": sorted(changed),
-            "file_checks": file_checks(case, before, after),
+            "file_checks": file_checks(case, before, after, answer),
         }
         record.update(judge(args.claude, args.judge_model, case, prompt, answer,
                             changed, args.timeout))
