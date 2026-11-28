@@ -69,6 +69,16 @@ The baseline runs with `--setting-sources project,local`, but a copy of the
 skill installed in `~/.claude/skills/` can still load. The runner warns when
 it finds one.
 
+## In CI
+
+`.github/workflows/evals.yml` runs the set after every merge to `main` that
+touches `.claude/` or `evals/`. It runs the skill condition only, once per case,
+and puts `summary.md` on the run's summary page, with the full results as an
+artifact. Scores never fail the job; it fails only when every session errors
+(for example, when the `ANTHROPIC_API_KEY` secret is missing). To compare with
+the baseline, or to repeat cases, start it by hand from the Actions tab with
+`conditions` set to `baseline,skill` and `runs` set to 3.
+
 ## When you change the skill
 
 1. Run the cases the change touches, with the skill, before and after the

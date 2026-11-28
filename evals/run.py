@@ -313,6 +313,10 @@ def main() -> int:
     (out_dir / "summary.md").write_text(summary)
     print(summary)
     print(f"Results in {out_dir}", file=sys.stderr)
+    if records and all(r.get("error") for r in records):
+        print("error: every session failed; see the error field in results.jsonl",
+              file=sys.stderr)
+        return 1
     return 0
 
 
