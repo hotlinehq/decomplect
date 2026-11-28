@@ -92,9 +92,13 @@ def run_claude(claude: str, prompt: str, cwd: Path, model: str | None,
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if not isinstance(event, dict):
+            continue
         if event.get("type") == "result":
             result = event
-        for block in (event.get("message") or {}).get("content") or []:
+        message = event.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
             if isinstance(block, dict) and block.get("type") == "tool_use":
                 used.append({"name": block.get("name"), "input": block.get("input")})
     if result is None:
