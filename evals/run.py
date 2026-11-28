@@ -190,11 +190,17 @@ def judge(claude: str, model: str | None, case: dict, prompt: str, answer: str,
         prompt=prompt, expected=case["expected_output"],
         assertions="\n".join(f"{i}. {a}" for i, a in enumerate(case["assertions"], 1)),
         answer=answer[:30000], files=files or "(none)", modes=", ".join(MODES))
-    with tempfile.TemporaryDirectory(prefix="decomplect-judge-") as d:
-        out = run_claude(claude, text, Path(d), model, tools="", timeout=timeout)
-    raw = (out.get("result") or "").strip()
-    if raw.startswith("```"):
-        raw = raw.strip("`").removeprefix("json").strip()
+    for _attempt in range(2):  # a grader reply that isn't valid JSON gets one retry
+        with tempfile.TemporaryDirectory(prefix="decomplect-judge-") as d:
+            out = run_claude(claude, text, Path(d), model, tools="", timeout=timeout)
+        raw = (out.get("result") or "").strip()
+        if raw.startswith("```"):
+            raw = raw.strip("`").removeprefix("json").strip()
+        try:
+            json.loads(raw)
+            break
+        except json.JSONDecodeError:
+            continue
     try:
         verdict = json.loads(raw)
         passes = {a["n"]: bool(a["pass"]) for a in verdict["assertions"]}
