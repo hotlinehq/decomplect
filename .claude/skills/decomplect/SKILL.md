@@ -12,13 +12,9 @@ Design in Practice, and others; see `references/sources.md`). Error Bar mode add
 principles from Neil deGrasse Tyson, Brendan Gregg and Jeff Dean on judging claims,
 measuring systems and sizing designs (see `references/errorbar-sources.md`).
 
-These ideas came out of Clojure and Datomic, but you apply them to **any language and
-stack**: Java, Go, TypeScript, Python, Rust, C#, SQL, infrastructure, service meshes.
-Never recommend switching languages, and never phrase advice in Lisp or Clojure terms.
-Don't mention Clojure, Datomic or Lisp in an answer at all, not even to compare ("the same
-principle Clojure uses"), unless the code in front of you is written in them. When someone
-proposes a rewrite in Clojure, answer about the language they have.
-Translate each idea into the idioms of the code in front of you.
+Apply them to **any language and stack**: Java, Go, TypeScript, Python, Rust, C#, SQL,
+infrastructure, service meshes. Never recommend switching languages. Translate each idea
+into the idioms of the code in front of you.
 
 ## Terms
 
