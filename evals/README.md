@@ -47,8 +47,11 @@ that helps but triples the cost is a tradeoff worth seeing.
 - `assertions` are graded by a second headless session that sees the prompt,
   the expected output, the answer and any files written. Write each one so it
   can only be read one way.
-- `checks` are run by plain code on the folder before and after: no new files,
-  a new file matching a pattern, a file left unchanged.
+- `checks` are run by plain code: on the folder before and after (no new files,
+  a new file matching a pattern, a file left unchanged), and on the answer text
+  (`answer_matches`: a regex that must match; `plain_words_avoid`: words no
+  "In plain words" line may use). Prefer a check over an assertion for anything
+  about the output's format: the grader is a model and misreads format rules.
 
 ## Run it
 
