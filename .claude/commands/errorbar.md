@@ -1,5 +1,5 @@
 ---
-description: Check the claims behind a design, PR, ADR or incident report: measured, inferred or assumed, and the right size
+description: "Check the claims behind a design, PR, ADR or incident report: measured, inferred or assumed, and the right size"
 argument-hint: "[ask] [PR number | path to doc | claim]"
 allowed-tools: Bash(git diff:*), Bash(git log:*), Bash(git merge-base:*), Bash(gh pr view:*), Bash(gh pr diff:*), Read, Grep, Glob
 ---
