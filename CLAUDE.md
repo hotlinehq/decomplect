@@ -35,3 +35,7 @@ If the change touches neither, no eval run is needed; say so in the PR.
 
 When the skill changes, keep `SKILL.single-file.md` in step with
 `.claude/skills/decomplect/`.
+
+`plugins/decomplect/` (the installable plugin) is built from `.claude/`: edit
+`.claude/`, never the copy, then run `scripts/build-plugin.sh` and commit the
+result. CI fails when the copy is out of date.

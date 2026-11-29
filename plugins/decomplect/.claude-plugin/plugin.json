@@ -21,14 +21,5 @@
     "rfc",
     "simplicity"
   ],
-  "icon": "./assets/decomplect-icon-512.png",
-  "skills": [
-    "./.claude/skills/"
-  ],
-  "commands": [
-    "./.claude/commands/"
-  ],
-  "agents": [
-    "./.claude/agents/decomplect.md"
-  ]
+  "icon": "./icon.png"
 }

@@ -15,7 +15,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=$PWD
 
-version=$(jq -er '.version' .claude-plugin/plugin.json)
+version=$(jq -er '.version' plugins/decomplect/.claude-plugin/plugin.json)
 out=${1:-dist/decomplect-skill-$version.zip}
 [[ $out == /* ]] || out=$repo/$out
 mkdir -p "$(dirname "$out")"

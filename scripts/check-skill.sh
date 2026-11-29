@@ -98,7 +98,7 @@ for command in .claude/commands/*.md; do
   check "$command" description
 done
 
-manifest=.claude-plugin/plugin.json
+manifest=plugins/decomplect/.claude-plugin/plugin.json
 if ! version=$(jq -er '.version' "$manifest" 2>/dev/null); then
   fail "$manifest" "cannot read a version from it"
 elif [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+].+)?$ ]]; then

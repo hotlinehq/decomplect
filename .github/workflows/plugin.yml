@@ -3,7 +3,7 @@ name: Plugin
 # On every PR and push to main: check that the frontmatter parses and the plugin
 # manifests are valid, so a broken file never reaches a release.
 # On a version tag (v1.2.3): run the same checks, check the tag matches
-# .claude-plugin/plugin.json, build the claude.ai skill zip and attach it to the
+# plugins/decomplect/.claude-plugin/plugin.json, build the claude.ai skill zip and attach it to the
 # GitHub release for that tag.
 
 on:
@@ -24,6 +24,15 @@ jobs:
       # yq (mikefarah) and jq come preinstalled on GitHub's Ubuntu runners.
       - name: Check frontmatter
         run: scripts/check-skill.sh ${{ startsWith(github.ref, 'refs/tags/v') && format('--tag {0}', github.ref_name) || '' }}
+
+      - name: Check plugins/decomplect is built from .claude/
+        run: |
+          scripts/build-plugin.sh
+          if [ -n "$(git status --porcelain plugins/)" ]; then
+            git status --short plugins/
+            echo "::error::plugins/decomplect is out of date. Run scripts/build-plugin.sh and commit the result."
+            exit 1
+          fi
 
       - uses: actions/setup-node@v6
         with:
