@@ -76,8 +76,8 @@ Bump `version` in `.claude-plugin/plugin.json`, merge, then push a matching tag
 (`git tag v0.2.0 && git push origin v0.2.0`). The Plugin workflow checks every
 frontmatter with a YAML parser, validates the plugin and marketplace manifests,
 checks the tag matches the version, builds the skill zip
-(`python3 scripts/build_skill_zip.py`) and attaches it to the GitHub release. The
-same checks run on every pull request (`python3 scripts/check_skill.py` locally).
+(`scripts/build-skill-zip.sh`) and attaches it to the GitHub release. The
+same checks run on every pull request (`scripts/check-skill.sh` locally; it needs `yq` and `jq`).
 
 ## Commands
 

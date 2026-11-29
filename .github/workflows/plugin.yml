@@ -21,14 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
-      - run: pip install pyyaml==6.0.3
-
+      # yq (mikefarah) and jq come preinstalled on GitHub's Ubuntu runners.
       - name: Check frontmatter
-        run: python3 scripts/check_skill.py ${{ startsWith(github.ref, 'refs/tags/v') && format('--tag {0}', github.ref_name) || '' }}
+        run: scripts/check-skill.sh ${{ startsWith(github.ref, 'refs/tags/v') && format('--tag {0}', github.ref_name) || '' }}
 
       - uses: actions/setup-node@v6
         with:
@@ -46,12 +41,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
       - name: Build skill zip
-        run: python3 scripts/build_skill_zip.py --out "dist/decomplect-skill-${GITHUB_REF_NAME}.zip"
+        run: scripts/build-skill-zip.sh "dist/decomplect-skill-${GITHUB_REF_NAME}.zip"
 
       - name: Attach zip to the release
         env:
