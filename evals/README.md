@@ -99,7 +99,9 @@ Before opening a PR that changes `plugins/decomplect/` or `evals/`:
 1. Commit the change, then run the whole set, both conditions, with the same
    model as the last run in `results/` (see its `meta.json`), so the numbers
    compare.
-2. Commit the new `results/<timestamp>-<commit>/` folder in the same PR.
+2. Commit the new `results/<timestamp>-<commit>/` folder in the same PR: only the
+   final full run. Keep measurement runs (`--runs 5`, `--cases`, `--regrade`) out
+   of the repo and quote their numbers in the PR.
 3. In the PR description, compare its `summary.md` with the previous run:
    the top table, and any assertion that passed before and fails now.
 

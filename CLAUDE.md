@@ -18,8 +18,11 @@ If the change touches `plugins/decomplect/`, `SKILL.single-file.md` or `evals/`:
 
    A full run is 34 sessions plus 102 grading sessions (3 per answer) and takes a while. Run it
    in the background.
-3. Commit the new `evals/results/<timestamp>-<commit>/` folder in the same PR.
-   Never edit or delete older results folders: they are the record to compare with.
+3. Commit the new `evals/results/<timestamp>-<commit>/` folder in the same PR:
+   only the final full run at the PR's last commit. Measurement runs along the
+   way (`--runs 5`, `--cases`, `--regrade`) stay out of the repo; quote their
+   numbers in the PR description instead. Never edit or delete older results
+   folders: they are the record to compare with.
 4. In the PR description, add an "Evals" section: the top table of the new
    `summary.md` next to the previous run's, and every assertion that passed
    before and fails now. One run is noisy, so re-run a case that changed with
