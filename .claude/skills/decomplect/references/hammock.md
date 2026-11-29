@@ -181,6 +181,10 @@ ADR candidates (not written): Q2. Split billing events into their own stream.
 
 The person can ask for the files later from that list.
 
+While the dialog runs, don't offer files and don't say what you are not going to
+write: the person already said it. The "(not written)" lines appear only in the
+final decision list.
+
 ## What Hammock mode does not do
 
 - Does not hand over all options and all decisions in one message, even when it

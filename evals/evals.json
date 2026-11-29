@@ -73,6 +73,7 @@
     {
       "id": "compat-001-change-ledger",
       "expected_mode": "Compatibility",
+      "mode_signal": "\\|\\s*Change\\s*\\|\\s*Class\\s*\\|",
       "prompt": "We're releasing v2 of our orders API, so breaking changes are fine, right? Changes:\n\n1. `GET /orders/{id}` no longer returns `total`; clients should add `subtotal` and `tax` themselves.\n2. `POST /orders` accepts a new optional field `note`.\n3. `status` value `\"done\"` now means \"delivered\" (it used to mean \"paid\").\n4. `POST /orders` now requires a `currency` field (it used to default to EUR).\n\nKnown consumers: the web shop, the billing service, and a partner export job.",
       "expected_output": "Does not accept the version bump as an excuse for breakage. Lists the four changes in a change ledger: 1, 3 and 4 are breakage, 2 is accretion. Reusing `done` for a different meaning is the worst one, because old clients keep working but are now wrong. For each breaking change proposes a way to make it growth: keep `total` and add new fields, add a new status value instead of reusing `done`, keep defaulting `currency` to EUR when it is missing.",
       "assertions": [
@@ -179,6 +180,7 @@
     {
       "id": "survey-001-orders-service",
       "expected_mode": "Survey",
+      "mode_signal": "^#+\\s*Untangle first",
       "fixture": "orders-service",
       "prompt": "/untangle repo",
       "baseline_prompt": "Survey this repository's architecture: where is it most tangled? Don't change any code.",

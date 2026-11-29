@@ -31,6 +31,7 @@ that helps but triples the cost is a tradeoff worth seeing.
 {
   "id": "<area>-<nnn>-<what it tests>",
   "expected_mode": "Review",
+  "mode_signal": "^#+\\s*Untangle first",
   "fixture": "orders-service",
   "prompt": "Review this bug fix ...",
   "baseline_prompt": "...",
@@ -40,6 +41,11 @@ that helps but triples the cost is a tradeoff worth seeing.
 }
 ```
 
+- `mode_signal` (optional) is a regex for a shape only that mode's output has,
+  such as Survey's `## Untangle first` heading or the Compatibility change
+  ledger. When it matches the answer, the mode counts as right whatever the
+  grader said (the grader's label is kept as `judge_mode`); otherwise the
+  grader's label is used.
 - `fixture` (optional) is copied into a fresh git repo; without one the
   folder is empty.
 - `baseline_prompt` (optional) replaces a slash command such as `/untangle repo`,

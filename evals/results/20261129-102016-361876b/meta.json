@@ -1,0 +1,14 @@
+{
+  "started": "20261129-102016",
+  "commit": "361876b",
+  "uncommitted_changes": false,
+  "model": "claude-sonnet-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "conditions": [
+    "skill"
+  ],
+  "runs": 3,
+  "cases": [
+    "review-002-clean-control"
+  ]
+}
