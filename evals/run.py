@@ -33,6 +33,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -333,6 +335,8 @@ def main() -> int:
     ap.add_argument("--judge-model", help="model for the grader (default: same as --model)")
     ap.add_argument("--claude", default=os.environ.get("CLAUDE_BIN", "claude"))
     ap.add_argument("--timeout", type=int, default=900, help="seconds per session")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="sessions to run at once (default 1); results are the same, only faster")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -373,14 +377,19 @@ def main() -> int:
         "conditions": conditions, "runs": args.runs,
         "cases": [c["id"] for c in cases],
     }, indent=2) + "\n")
-    records = []
-    with open(out_dir / "results.jsonl", "w") as fh:
-        for i, (c, cond, run) in enumerate(jobs, 1):
-            print(f"[{i}/{len(jobs)}] {c['id']} {cond} run {run}", file=sys.stderr)
-            rec = run_one(args, c, cond, run)
-            records.append(rec)
-            fh.write(json.dumps(rec) + "\n")
-            fh.flush()
+    records, lock = [], threading.Lock()
+    with open(out_dir / "results.jsonl", "w") as fh, \
+            ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        futures = {pool.submit(run_one, args, c, cond, run): (c["id"], cond, run)
+                   for c, cond, run in jobs}
+        for i, fut in enumerate(as_completed(futures), 1):
+            rec = fut.result()
+            with lock:
+                records.append(rec)
+                fh.write(json.dumps(rec) + "\n")
+                fh.flush()
+            cid, cond, run = futures[fut]
+            print(f"[{i}/{len(jobs)}] done {cid} {cond} run {run}", file=sys.stderr)
     summary = summarize(records)
     (out_dir / "summary.md").write_text(summary)
     print(summary)
