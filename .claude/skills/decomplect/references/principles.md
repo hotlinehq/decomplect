@@ -3,6 +3,10 @@
 Each principle has: the idea, how to spot its violation in any language, and the
 talk it comes from. Talk names map to links in `sources.md`.
 
+Contents: 1. Simplicity and complecting · 2. Information, data, and values ·
+3. State, identity, and time · 4. Systems · 5. Change and compatibility ·
+6. Problems and design process · 7. Effective programs
+
 ---
 
 ## 1. Simplicity and complecting
