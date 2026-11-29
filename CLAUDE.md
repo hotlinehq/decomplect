@@ -16,7 +16,7 @@ If the change touches `plugins/decomplect/`, `SKILL.single-file.md` or `evals/`:
    python3 evals/run.py --model <model from the last meta.json>
    ```
 
-   A full run is 34 sessions plus 34 grading sessions and takes a while. Run it
+   A full run is 34 sessions plus 102 grading sessions (3 per answer) and takes a while. Run it
    in the background.
 3. Commit the new `evals/results/<timestamp>-<commit>/` folder in the same PR.
    Never edit or delete older results folders: they are the record to compare with.

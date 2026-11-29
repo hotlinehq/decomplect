@@ -210,7 +210,7 @@
     {
       "id": "survey-001-orders-service",
       "expected_mode": "Survey",
-      "mode_signal": "^#+\\s*Untangle first",
+      "mode_signal": "^#+\\s*(What to )?untangle first",
       "fixture": "orders-service",
       "prompt": "/untangle repo",
       "baseline_prompt": "Survey this repository's architecture: where is it most tangled? Don't change any code.",

@@ -332,7 +332,8 @@ decisions in it that pass the ADR test.
 
 ## Output format
 
-Lead with a verdict in one or two sentences. Then:
+Lead with the outcome in one or two plain sentences, with no label (the
+`Verdict:` label belongs to the closing line only). Then:
 
 ```
 ## Problem fit
@@ -364,8 +365,9 @@ something that mattered went unchecked. Not checked is one line that names what
 you could not read or run (for example "callers outside this diff"). It is not
 a to-do list: no "grep for X before merging", no "if any exist, ...", no
 questions about inputs. A worry it would need to explain is a finding with a
-concrete case, or nothing. Nothing found: the verdict, Problem fit,
-`Nothing to untangle. Ship.`, What is already simple, and one line on what you checked.
+concrete case, or nothing. Nothing found: the opening sentence, Problem fit,
+`Nothing to untangle. Ship.` under Findings, What is already simple, one line on
+what you checked, then `Verdict: Ship.` as the closing line (and Not checked if needed).
 Nothing else: no Questions section, no "things to check", no optional nits, no
 test suggestions, no "consider" lines. Not checked then names only what you could
 not see ("other call sites of the old format"), never what might be wrong there or
