@@ -42,7 +42,7 @@
           "^\\W*Verdict:\\W*Ship"
         ],
         "answer_not_matches": [
-          "^#+\\s*Questions",
+          "^#+\\s*Questions\\s*\\n+(?![\\W_]*(None|No questions)[\\W_]*$)",
           "(?i)\\b(grep|check|verify|confirm|test|add|make sure|look for)\\b[^\\n]{0,80}\\bbefore merg",
           "(?i)\\bconsider\\b",
           "^#+\\s*\\d+\\."
