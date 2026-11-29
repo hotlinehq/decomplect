@@ -1,0 +1,12 @@
+{
+  "name": "decomplect",
+  "description": "Decomplect: untangle before you build.",
+  "owner": { "name": "The Decomplect contributors" },
+  "plugins": [
+    {
+      "name": "decomplect",
+      "source": "./",
+      "description": "Architecture and design reviewer with /untangle, /hammock, /errorbar, /rfc and /adr-check."
+    }
+  ]
+}

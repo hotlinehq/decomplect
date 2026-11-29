@@ -32,14 +32,52 @@ stakeholders to review, and record the decisions as ADRs.
 
 ## Install
 
-**Per repo (team-shared):** copy `.claude/`
-into the repository root and commit.
+**Claude Code plugin (recommended):** this repo is also a plugin marketplace.
+In Claude Code, run:
 
-**Personal (all projects):** copy `.claude/skills/decomplect` to `~/.claude/skills/`,
-`.claude/agents/decomplect.md` to `~/.claude/agents/`, and
-`.claude/commands/hammock.md`, `.claude/commands/untangle.md`,
-`.claude/commands/errorbar.md`, `.claude/commands/rfc.md` and
-`.claude/commands/adr-check.md` to `~/.claude/commands/`.
+```
+/plugin marketplace add hotlinehq/decomplect
+/plugin install decomplect@decomplect
+```
+
+That installs the skill, the agent and the five commands. Plugin commands carry the
+plugin's name, so they run as `/decomplect:untangle`, `/decomplect:hammock`,
+`/decomplect:errorbar`, `/decomplect:rfc` and `/decomplect:adr-check`; plain
+`/untangle` also works unless another command already uses that name. For new
+releases, run `/plugin marketplace update decomplect`, then update the plugin from
+`/plugin` > Installed.
+
+To share it with a team, add the marketplace and the plugin to the repo's
+`.claude/settings.json`. It applies once a teammate trusts the folder:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "decomplect": { "source": { "source": "github", "repo": "hotlinehq/decomplect" } }
+  },
+  "enabledPlugins": { "decomplect@decomplect": true }
+}
+```
+
+**claude.ai (skill only):** download `decomplect-skill-<version>.zip` from the
+[latest release](https://github.com/hotlinehq/decomplect/releases/latest), then
+upload it in Settings > Capabilities > Skills. claude.ai has no slash commands or
+agents, so ask in words instead: "untangle this PR", "hammock this with decomplect",
+"errorbar this design".
+
+**Copy the files (no plugin):** per repo, copy `.claude/` into the repository root
+and commit. For all your projects, copy `.claude/skills/decomplect` to
+`~/.claude/skills/`, `.claude/agents/decomplect.md` to `~/.claude/agents/`, and the
+five files in `.claude/commands/` to `~/.claude/commands/`.
+
+### Releasing
+
+Bump `version` in `.claude-plugin/plugin.json`, merge, then push a matching tag
+(`git tag v0.2.0 && git push origin v0.2.0`). The Plugin workflow checks every
+frontmatter with a YAML parser, validates the plugin and marketplace manifests,
+checks the tag matches the version, builds the skill zip
+(`python3 scripts/build_skill_zip.py`) and attaches it to the GitHub release. The
+same checks run on every pull request (`python3 scripts/check_skill.py` locally).
 
 ## Commands
 

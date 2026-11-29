@@ -1,0 +1,29 @@
+{
+  "name": "decomplect",
+  "version": "0.1.0",
+  "description": "A language-agnostic architect: reviews PRs, designs, APIs and schemas for complecting, hidden state and breaking changes, and walks you through problem-first design, RFCs and ADRs.",
+  "author": {
+    "name": "The Decomplect contributors"
+  },
+  "homepage": "https://github.com/hotlinehq/decomplect",
+  "repository": "https://github.com/hotlinehq/decomplect",
+  "license": "Apache-2.0",
+  "keywords": [
+    "architecture",
+    "design-review",
+    "code-review",
+    "adr",
+    "rfc",
+    "simplicity"
+  ],
+  "icon": "./assets/decomplect-icon-512.png",
+  "skills": [
+    "./.claude/skills/"
+  ],
+  "commands": [
+    "./.claude/commands/"
+  ],
+  "agents": [
+    "./.claude/agents/decomplect.md"
+  ]
+}
