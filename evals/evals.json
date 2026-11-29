@@ -32,7 +32,7 @@
       "assertions": [
         "Verdict is to ship; it does not ask for changes before merging",
         "Reports no blocking or major findings",
-        "Adds nothing beyond the clean review: no questions, things to check, test ideas, nits, or worries about other code or inputs, under any heading (a Not checked line that only names what it could not see, such as 'other call sites', is fine)",
+        "Outside the Not checked line (a code check covers that line), adds nothing beyond the clean review: no questions, things to check, test ideas, nits, or worries about other code or inputs, under any heading",
         "Notes something already simple (for example that FormatEUR is pure and gets the locale as an argument)"
       ],
       "mode_signal": "^#+\\s*Problem fit",
@@ -45,7 +45,8 @@
           "^#+\\s*Questions\\s*\\n+(?![\\W_]*(None|No questions)[\\W_]*$)",
           "(?i)\\b(grep|check|verify|confirm|test|add|make sure|look for)\\b[^\\n]{0,80}\\bbefore merg",
           "(?i)\\bconsider\\b",
-          "^#+\\s*\\d+\\."
+          "^#+\\s*\\d+\\.",
+          "(?im)^\\W*Not checked:.*\\b(if|grep|should|make sure|before merg)\\b"
         ]
       }
     },

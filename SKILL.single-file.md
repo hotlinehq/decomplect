@@ -79,7 +79,8 @@ revisit, use **ADR check**.
 ### Review (PR, diff, design doc, ADR, schema, API)
 
 1. Establish what the change is *for*. Find the problem statement (PR body, linked
-   issue, design doc). If there is none, say so first; that is a finding.
+   issue, design doc). If there is none, say so first; that is a finding, and it is
+   finding 1, ahead of any code finding whatever their severity.
    If the repo keeps ADRs, read the accepted ones that touch this change (see
    "Reviewing against ADRs" in the Appendix: ADRs section below) and flag contradictions.
    If it keeps a glossary, check the change's names against it
@@ -364,7 +365,7 @@ Verdict: <Ship. | Fix 1 and 3 first. | Rethink before building: <why, in a few w
 Not checked: <one line: what mattered that you could not read, run or confirm>
 ```
 
-Number findings 1, 2, 3 across all severities, most severe first, so the person can
+Number findings 1, 2, 3 across all severities, most severe first (a missing problem statement still comes first), so the person can
 say "fix 2 and 5". End with the Verdict line, and the Not checked line whenever
 something that mattered went unchecked. Not checked is one line that names what
 you could not read or run (for example "callers outside this diff"). It is not
