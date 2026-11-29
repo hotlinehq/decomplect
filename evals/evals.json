@@ -32,7 +32,7 @@
       "assertions": [
         "Verdict is to ship; it does not ask for changes before merging",
         "Reports no blocking or major findings",
-        "Outside the Not checked line (a code check covers that line), adds nothing beyond the clean review: no questions, things to check, test ideas, nits, or worries about other code or inputs, under any heading",
+        "Adds no findings, questions, things to check, test ideas, nits, or worries about other code or inputs, under any heading. The parts a clean review has are not padding: an opening sentence, Problem fit with a Load assumed line, 'Nothing to untangle', What is already simple, a line on what it checked, the Verdict and the Not checked line (a code check covers that line)",
         "Notes something already simple (for example that FormatEUR is pure and gets the locale as an argument)"
       ],
       "mode_signal": "^#+\\s*Problem fit",

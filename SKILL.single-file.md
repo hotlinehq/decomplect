@@ -378,7 +378,8 @@ concrete case, or nothing. Nothing found: the opening sentence, Problem fit,
 `Nothing to untangle. Ship.` under Findings, What is already simple, one line on
 what you checked, then `Verdict: Ship.` as the closing line (and Not checked if needed).
 Nothing else: no Questions section, no "things to check", no optional nits, no
-test suggestions, no "consider" lines. Not checked then names only what you could
+test suggestions, no "consider" lines, and no advice for later ("if multi-currency
+ever arrives, ...") in What is already simple or anywhere else. Not checked then names only what you could
 not see ("other call sites of the old format"), never what might be wrong there or
 what to do about it. A worry without a concrete case is not a finding, and it does not
 become one under another heading.
