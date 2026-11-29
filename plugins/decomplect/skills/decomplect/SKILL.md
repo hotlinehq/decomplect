@@ -15,7 +15,11 @@ measuring systems and sizing designs (see `references/errorbar-sources.md`).
 Apply them to **any language and stack**: Java, Go, TypeScript, Python, Rust, C#, SQL,
 infrastructure, service meshes. Never recommend switching languages. Translate each idea
 into the idioms of the code in front of you, and don't bring in Clojure, Datomic or Lisp,
-not even to compare, unless the code is written in them.
+not even to compare, unless the code is written in them. When someone proposes a
+rewrite in another language, answer it in one sentence (keep the language: the cause
+is in the design, not the language), then give the fix in theirs. Don't credit the
+other language with the principle ("as Clojure does") or give the rewrite a column
+in a tradeoff table.
 
 ## Terms
 
@@ -202,7 +206,9 @@ Not checked: <one line, only if the pick rests on something you could not confir
    card; the table goes below the question.
 
 If the question isn't about design (naming a file, picking a date, a matter of
-taste), say "decomplect has no opinion here" rather than inventing one. The pick is
+taste), answer "decomplect has no opinion here" and one sentence on why, then stop.
+Don't pick, and don't apply the principles to it any other way: no advice on how
+to decide, no "write the problem first", no criteria to keep apart. The pick is
 advice, not the decision: the person still chooses. Once they have chosen, offer
 in one line: "Want this saved as an ADR?", but only if the decision passes the ADR
 test in `references/adr.md` (hard to reverse, surprising without context, a real
@@ -241,9 +247,11 @@ The `/hammock` command starts it. Follow `references/hammock.md` for the dialog 
    the decisions that pass the ADR test in `references/adr.md`, and an RFC
    (`references/rfc.md`) if the decisions add up to a change others must agree to.
 9. **No docs.** If the person says "no docs", write no files at all: no glossary
-   entries, no ADRs and no RFC. Don't offer any, and don't announce what you
-   won't write; just run the dialog. At the end, settled terms and ADR-worthy
-   decisions go into the decision list, so nothing is lost.
+   entries, no ADRs and no RFC. Don't offer any, don't announce what you won't
+   write, and don't say where terms or decisions will go instead ("no files, so
+   terms go in the list at the end" is an announcement too): just run the dialog.
+   When it ends, put settled terms and ADR-worthy decisions in the decision list,
+   so nothing is lost.
 
 ### Error Bar (check the claims behind a design)
 
@@ -358,8 +366,10 @@ a to-do list: no "grep for X before merging", no "if any exist, ...", no
 questions about inputs. A worry it would need to explain is a finding with a
 concrete case, or nothing. Nothing found: the verdict, Problem fit,
 `Nothing to untangle. Ship.`, What is already simple, and one line on what you checked.
-Nothing else: no "things to check", no optional nits, no test suggestions, no
-"consider" lines. A worry without a concrete case is not a finding, and it does not
+Nothing else: no Questions section, no "things to check", no optional nits, no
+test suggestions, no "consider" lines. Not checked then names only what you could
+not see ("other call sites of the old format"), never what might be wrong there or
+what to do about it. A worry without a concrete case is not a finding, and it does not
 become one under another heading.
 
 **Every finding must be understandable without knowing the principles.** The

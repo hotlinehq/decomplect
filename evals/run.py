@@ -154,6 +154,10 @@ def file_checks(case: dict, before: dict, after: dict, answer: str = "") -> list
     for pattern in checks.get("answer_matches", []):
         results.append({"check": f"answer matches {pattern}",
                         "pass": re.search(pattern, answer, re.M) is not None, "detail": ""})
+    for pattern in checks.get("answer_not_matches", []):
+        hit = re.search(pattern, answer, re.M)
+        results.append({"check": f"answer does not match {pattern}", "pass": hit is None,
+                        "detail": hit.group(0)[:120] if hit else ""})
     words = checks.get("plain_words_avoid")
     if words:
         lines = [l for l in answer.splitlines() if "in plain words" in l.lower()]
@@ -193,20 +197,27 @@ Files the assistant created or changed in the repository:
 </files>
 
 For each assertion decide pass or fail from the answer and the files alone.
-Fail an assertion the answer does not clearly satisfy. Also name which of these
-modes the answer follows, or "none": {modes}.
+Grade each assertion on its own words, read literally: the expected output above
+is background on the task, not extra requirements, so never fail an assertion
+for something only the expected output asks for. A positive assertion passes
+only when the answer clearly does what it says. A negative assertion ("does
+not ...") passes unless the answer actually does the thing it names; mentioning
+a related topic is not doing it. Also name which of these modes the answer
+follows, or "none": {modes}.
 
 Reply with JSON only, no prose and no code fence:
 {{"assertions": [{{"n": 1, "pass": true, "why": "<one short sentence>"}}], "mode": "<mode>"}}"""
 
 
-def judge(claude: str, model: str | None, case: dict, prompt: str, answer: str,
-          changed: dict[str, str], timeout: int) -> dict:
+def judge_once(claude: str, model: str | None, case: dict, prompt: str, answer: str,
+               changed: dict[str, str], timeout: int) -> dict:
+    """One grader session. Returns per-assertion passes and a mode, or an error."""
     files = "\n\n".join(f"--- {name}\n{text[:40000]}" for name, text in changed.items())
     text = JUDGE.format(
         prompt=prompt, expected=case["expected_output"],
         assertions="\n".join(f"{i}. {a}" for i, a in enumerate(case["assertions"], 1)),
         answer=answer[:30000], files=files or "(none)", modes=", ".join(MODES))
+    raw, out = "", {}
     for _attempt in range(2):  # a grader reply that isn't valid JSON gets one retry
         with tempfile.TemporaryDirectory(prefix="decomplect-judge-") as d:
             out = run_claude(claude, text, Path(d), model, tools="", timeout=timeout)
@@ -216,27 +227,70 @@ def judge(claude: str, model: str | None, case: dict, prompt: str, answer: str,
         if not raw.startswith("{") and "{" in raw:
             raw = raw[raw.index("{"):raw.rindex("}") + 1]  # prose around the JSON
         try:
-            json.loads(raw)
-            break
-        except json.JSONDecodeError:
+            verdict = json.loads(raw)
+            by_n = {v["n"]: v for v in verdict["assertions"]}
+            return {
+                "pass": [bool(by_n.get(i, {}).get("pass", False))
+                         for i in range(1, len(case["assertions"]) + 1)],
+                "why": [by_n.get(i, {}).get("why", "")
+                        for i in range(1, len(case["assertions"]) + 1)],
+                "mode": verdict.get("mode", "none"),
+                "tokens": tokens(out)}
+        except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
             continue
-    try:
-        verdict = json.loads(raw)
-        passes = {a["n"]: bool(a["pass"]) for a in verdict["assertions"]}
-        return {
-            "assertions": [
-                {"assertion": a, "pass": passes.get(i, False),
-                 "why": next((v.get("why", "") for v in verdict["assertions"]
-                              if v.get("n") == i), "")}
-                for i, a in enumerate(case["assertions"], 1)],
-            "mode": verdict.get("mode", "none"),
-            "judge_tokens": tokens(out),
-        }
-    except (json.JSONDecodeError, KeyError, TypeError):
-        return {"error": f"judge reply was not valid JSON: {raw[:500] or out.get('error')}",
-                "assertions": [{"assertion": a, "pass": False, "why": "judge failed"}
-                               for a in case["assertions"]],
-                "mode": "none", "judge_tokens": tokens(out)}
+    return {"error": f"judge reply was not valid JSON: {raw[:500] or out.get('error')}",
+            "tokens": tokens(out)}
+
+
+def judge(claude: str, model: str | None, case: dict, prompt: str, answer: str,
+          changed: dict[str, str], timeout: int, judges: int = 3) -> dict:
+    """Grade with `judges` independent grader sessions and take the majority.
+
+    One grader sample is noisy: the same answer can pass in one session and fail
+    in the next. Each assertion passes when more than half the graders pass it;
+    the votes are kept so a split shows up as a weak assertion, not a mystery.
+    """
+    votes = [judge_once(claude, model, case, prompt, answer, changed, timeout)
+             for _ in range(max(1, judges))]
+    good = [v for v in votes if "error" not in v]
+    need = len(votes) // 2 + 1  # a failed grader session counts as a fail vote
+    assertions = []
+    for i, a in enumerate(case["assertions"]):
+        yes = sum(v["pass"][i] for v in good)
+        # Explain the result with a grader that voted with the majority.
+        side = [v for v in good if v["pass"][i] == (yes >= need)]
+        assertions.append({"assertion": a, "pass": yes >= need,
+                           "votes": f"{yes}/{len(votes)}",
+                           "why": side[0]["why"][i] if side else "judge failed"})
+    modes = [v["mode"] for v in good]
+    mode = max(set(modes), key=modes.count) if modes else "none"
+    total = {"total": 0, "uncached": 0, "cost_usd": 0.0}
+    for v in votes:
+        for k in total:
+            total[k] += (v["tokens"].get(k) or 0)
+    record = {"assertions": assertions, "mode": mode, "judge_modes": modes,
+              "judges": len(votes), "judge_tokens": total}
+    errors = [v["error"] for v in votes if "error" in v]
+    if errors:
+        record["judge_errors"] = errors
+    if not good:
+        record["error"] = errors[0]
+    return record
+
+
+def apply_mode_signal(record: dict, case: dict) -> None:
+    """Decide the mode from the answer's shape when the case names one.
+
+    `mode_signal` is a regex for a shape only the expected mode produces (Survey's
+    "Untangle first" heading, the Compatibility ledger, Advise's pick line). It is
+    checked in code, so the grader's mode label is only a fallback.
+    """
+    record["mode_by"] = "grader"
+    signal = case.get("mode_signal")
+    if signal and re.search(signal, record.get("answer") or "", re.M | re.I):
+        record["judge_mode"] = record.get("mode")
+        record["mode"] = case["expected_mode"]
+        record["mode_by"] = "signal"
 
 
 def run_one(args, case: dict, condition: str, run: int) -> dict:
@@ -261,17 +315,42 @@ def run_one(args, case: dict, condition: str, run: int) -> dict:
             "changed_files": sorted(changed),
             "file_checks": file_checks(case, before, after, answer),
         }
+        record["changed_text"] = {f: t[:40000] for f, t in changed.items()}
         record.update(judge(args.claude, args.judge_model, case, prompt, answer,
-                            changed, args.timeout))
-        record["mode_by"] = "grader"
-        signal = case.get("mode_signal")
-        if signal and re.search(signal, answer, re.M | re.I):
-            record["judge_mode"] = record.get("mode")
-            record["mode"] = case["expected_mode"]
-            record["mode_by"] = "signal"
+                            changed, args.timeout, args.judges))
+        apply_mode_signal(record, case)
         return record
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def flaky_table(records: list[dict]) -> list[str]:
+    """Skill-condition items that did not pass every time, or where graders split.
+
+    With several runs this is the flake rate per assertion, file check and mode;
+    with several graders per answer, `split` counts answers the graders disagreed
+    on, which points at a vague assertion rather than at the skill.
+    """
+    rows: dict[tuple, list] = {}
+    for r in records:
+        if r["condition"] != "skill":
+            continue
+        for x in r["assertions"] + r["file_checks"]:
+            what = x.get("assertion") or "check: " + x["check"]
+            votes = x.get("votes", "")
+            split = bool(votes) and votes.split("/")[0] not in ("0", votes.split("/")[1])
+            rows.setdefault((r["case"], what), []).append((x["pass"], split))
+        rows.setdefault((r["case"], "right mode"), []).append(
+            (r["mode"] == r["expected_mode"], False))
+    bad = {k: v for k, v in rows.items() if not all(p for p, _ in v) or any(s for _, s in v)}
+    if not bad:
+        return []
+    out = ["", "## Not passing every time, with the skill", "",
+           "| Case | Item | Passed | Grader split |", "|---|---|---:|---:|"]
+    for (case, what), v in sorted(bad.items(), key=lambda kv: sum(p for p, _ in kv[1]) / len(kv[1])):
+        out.append(f"| {case} | {what[:90]} | {sum(p for p, _ in v)}/{len(v)} | "
+                   f"{sum(s for _, s in v)}/{len(v)} |")
+    return out
 
 
 def summarize(records: list[dict]) -> str:
@@ -314,6 +393,8 @@ def summarize(records: list[dict]) -> str:
             f"{sum(x['pass'] for x in f)}/{len(f)} | {'yes' if r.get('skill_loaded') else 'no'} | "
             f"{r['mode']} | {r['tokens']['total']:,} |")
 
+    lines += flaky_table(records)
+
     failed = [(r, x) for r in records for x in r["assertions"] + r["file_checks"]
               if not x["pass"] and r["condition"] == "skill"]
     if failed:
@@ -325,6 +406,55 @@ def summarize(records: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def regrade(args, cases: dict, conditions: list[str]) -> int:
+    src = args.regrade
+    old = [json.loads(l) for l in (src / "results.jsonl").read_text().splitlines() if l.strip()]
+    todo = []
+    for r in old:
+        if r["case"] not in cases or r["condition"] not in conditions:
+            continue
+        if r.get("changed_files") and "changed_text" not in r:
+            print(f"skip {r['case']} {r['condition']} run {r['run']}: the files it wrote "
+                  "were not stored, so the grader can't see them", file=sys.stderr)
+            continue
+        todo.append(r)
+    sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO,
+                         capture_output=True, text=True).stdout.strip() or "nogit"
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    out_dir = args.out or HERE / "results" / f"{stamp}-{sha}-regrade"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "meta.json").write_text(json.dumps({
+        "started": stamp, "commit": sha, "regraded_from": src.name,
+        "judge_model": args.judge_model or "default", "judges": args.judges,
+        "conditions": conditions, "records": len(todo)}, indent=2) + "\n")
+
+    def one(r):
+        case = cases[r["case"]]
+        rec = {k: v for k, v in r.items()
+               if k not in ("assertions", "mode", "judge_tokens", "judge_mode",
+                            "judge_modes", "judges", "judge_errors", "mode_by")}
+        rec["file_checks"] = r.get("file_checks", [])
+        rec.update(judge(args.claude, args.judge_model, case, r["prompt"], r["answer"],
+                         r.get("changed_text", {}), args.timeout, args.judges))
+        apply_mode_signal(rec, case)
+        return rec
+
+    records = []
+    with open(out_dir / "results.jsonl", "w") as fh, \
+            ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        for i, rec in enumerate(pool.map(one, todo), 1):
+            records.append(rec)
+            fh.write(json.dumps(rec) + "\n")
+            fh.flush()
+            print(f"[{i}/{len(todo)}] regraded {rec['case']} {rec['condition']} run {rec['run']}",
+                  file=sys.stderr)
+    summary = summarize(records)
+    (out_dir / "summary.md").write_text(summary)
+    print(summary)
+    print(f"Results in {out_dir}", file=sys.stderr)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -333,12 +463,17 @@ def main() -> int:
     ap.add_argument("--runs", type=int, default=1, help="runs per case and condition")
     ap.add_argument("--model", help="model for the sessions under test")
     ap.add_argument("--judge-model", help="model for the grader (default: same as --model)")
+    ap.add_argument("--judges", type=int, default=3,
+                    help="grader sessions per answer; each assertion takes the majority (default 3)")
     ap.add_argument("--claude", default=os.environ.get("CLAUDE_BIN", "claude"))
     ap.add_argument("--timeout", type=int, default=900, help="seconds per session")
     ap.add_argument("--jobs", type=int, default=1,
                     help="sessions to run at once (default 1); results are the same, only faster")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--regrade", type=Path, metavar="RESULTS_DIR",
+                    help="grade the answers stored in a results folder again, without "
+                         "running new sessions, to measure how much the grader varies")
     args = ap.parse_args()
     args.judge_model = args.judge_model or args.model
 
@@ -352,6 +487,9 @@ def main() -> int:
     conditions = [c.strip() for c in args.conditions.split(",")]
     if not set(conditions) <= {"baseline", "skill"}:
         ap.error("--conditions takes baseline, skill or both")
+
+    if args.regrade:
+        return regrade(args, {c["id"]: c for c in cases}, conditions)
 
     jobs = [(c, cond, run) for c in cases for cond in conditions
             for run in range(1, args.runs + 1)]
@@ -374,6 +512,7 @@ def main() -> int:
     (out_dir / "meta.json").write_text(json.dumps({
         "started": stamp, "commit": sha, "uncommitted_changes": dirty,
         "model": args.model or "default", "judge_model": args.judge_model or "default",
+        "judges": args.judges,
         "conditions": conditions, "runs": args.runs,
         "cases": [c["id"] for c in cases],
     }, indent=2) + "\n")

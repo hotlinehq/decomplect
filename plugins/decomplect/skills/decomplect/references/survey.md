@@ -35,7 +35,9 @@ tangle makes every change slow or risky:
   an `UPDATE` or assignment that overwrites a status, price, address or timestamp
   loses the old value. Grep for the readers of that field (reports, queries, jobs,
   other services) and check whether any of them needs the old value or the history,
-  such as a query that filters on `updated_at` after a later write has moved it;
+  such as a query that filters on `updated_at` after a later write has moved it.
+  Report the lost value itself (the earlier status is gone, so there is no history
+  of it), not only the reader that breaks;
 - the boundaries: what crosses them (plain data, or live objects, ORM entities,
   callbacks, connections);
 - published contracts: endpoints, events, messages, tables other services read;
