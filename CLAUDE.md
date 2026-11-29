@@ -23,7 +23,6 @@ If the change touches `.claude/`, `SKILL.single-file.md` or `evals/`:
    `summary.md` next to the previous run's, and every assertion that passed
    before and fails now. One run is noisy, so re-run a case that changed with
    `--cases <id> --runs 3` before calling it a regression.
-
 5. **No drops.** A PR must not leave a skill-condition assertion, file check or
    right-mode result failing that passed in the previous run. For each one that
    drops, re-run it with `--runs 3`, then fix it in the same PR. Target the
