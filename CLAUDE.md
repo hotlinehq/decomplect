@@ -23,14 +23,18 @@ If the change touches `plugins/decomplect/`, `SKILL.single-file.md` or `evals/`:
 4. In the PR description, add an "Evals" section: the top table of the new
    `summary.md` next to the previous run's, and every assertion that passed
    before and fails now. One run is noisy, so re-run a case that changed with
-   `--cases <id> --runs 3` before calling it a regression.
+   `--cases <id> --runs 5 --jobs 5` before calling it a regression.
 5. **No drops.** A PR must not leave a skill-condition assertion, file check or
    right-mode result failing that passed in the previous run. For each one that
-   drops, re-run it with `--runs 3`, then fix it in the same PR. Target the
-   failure itself: change the skill text, the case or the runner where that
-   failure comes from, then re-run that case 3 times to show it passes. Do not
-   ship a drop as "noise" unless it passes 3 of 3 on the re-run; a case that
-   fails even 1 of 3 is a weakness to fix, not noise.
+   drops, re-run it with `--runs 5`, read the "Not passing every time" table in
+   its `summary.md`, then fix it in the same PR. Target the failure itself:
+   - graders split on the same answer (votes like `2/3`): the assertion can be
+     read two ways; reword it, or move it into a `checks` entry in code;
+   - graders agree but the answers differ: the skill wording lets the model
+     drift; fix the skill text.
+   Then re-run that case 5 times to show it passes. Passing 3 of 3 proves little
+   (a case that fails 1 run in 5 still passes 3 of 3 half the time), so a drop is
+   never "noise" unless it passes 5 of 5 on the re-run.
 
 If the change touches neither, no eval run is needed; say so in the PR.
 
