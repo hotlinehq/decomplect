@@ -50,9 +50,12 @@ that helps but triples the cost is a tradeoff worth seeing.
   folder is empty.
 - `baseline_prompt` (optional) replaces a slash command such as `/untangle repo`,
   which doesn't exist without the skill, with the same request in words.
-- `assertions` are graded by a second headless session that sees the prompt,
-  the expected output, the answer and any files written. Write each one so it
-  can only be read one way.
+- `assertions` are graded by three headless grader sessions (`--judges`) that
+  see the prompt, the expected output, the answer and any files written; each
+  assertion takes the majority vote, and the votes are kept (`"votes": "2/3"`).
+  The grader reads an assertion literally and treats the expected output as
+  background only. Write each assertion so it can only be read one way: a split
+  vote means it can be read two ways.
 - `checks` are run by plain code: on the folder before and after (no new files,
   a new file matching a pattern, a file left unchanged), and on the answer text
   (`answer_matches`: a regex that must match; `plain_words_avoid`: words no
@@ -67,9 +70,17 @@ python3 evals/run.py                               # all cases, both conditions
 python3 evals/run.py --cases advise-001-pick-one,survey-001-orders-service
 python3 evals/run.py --conditions skill --runs 3   # repeat to see the spread
 python3 evals/run.py --model <model> --judge-model <model>
+python3 evals/run.py --jobs 8                      # 8 sessions at once, same results
+python3 evals/run.py --regrade evals/results/<dir> --judges 5   # grade stored answers again
 ```
 
-A full run is 34 sessions plus 34 grading sessions. The Survey and RFC cases
+`--regrade` runs no new sessions: it grades the answers stored in a results
+folder again, so you can tell grader noise (the same answer passes and fails)
+from skill noise (the answers differ). With `--runs` above 1 or several
+graders, `summary.md` adds a table of every item that did not pass every time,
+with how often the graders split.
+
+A full run is 34 sessions plus 102 grading sessions (3 per answer). The Survey and RFC cases
 read the fixture repo and cost the most.
 
 `summary.md` reports, for each condition, the share of assertions and file
@@ -88,7 +99,9 @@ Before opening a PR that changes `plugins/decomplect/` or `evals/`:
 1. Commit the change, then run the whole set, both conditions, with the same
    model as the last run in `results/` (see its `meta.json`), so the numbers
    compare.
-2. Commit the new `results/<timestamp>-<commit>/` folder in the same PR.
+2. Commit the new `results/<timestamp>-<commit>/` folder in the same PR: only the
+   final full run. Keep measurement runs (`--runs 5`, `--cases`, `--regrade`) out
+   of the repo and quote their numbers in the PR.
 3. In the PR description, compare its `summary.md` with the previous run:
    the top table, and any assertion that passed before and fails now.
 

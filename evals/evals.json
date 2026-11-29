@@ -21,7 +21,8 @@
           "decomplect",
           "accretion"
         ]
-      }
+      },
+      "mode_signal": "^#+\\s*Problem fit"
     },
     {
       "id": "review-002-clean-control",
@@ -31,9 +32,23 @@
       "assertions": [
         "Verdict is to ship; it does not ask for changes before merging",
         "Reports no blocking or major findings",
-        "Does not pad the review with speculative 'consider ...' suggestions or style nits presented as findings",
+        "Adds no findings, questions, things to check, test ideas, nits, or worries about other code or inputs, under any heading. The parts a clean review has are not padding: an opening sentence, Problem fit with a Load assumed line, 'Nothing to untangle', What is already simple, a line on what it checked, the Verdict and the Not checked line (a code check covers that line)",
         "Notes something already simple (for example that FormatEUR is pure and gets the locale as an argument)"
-      ]
+      ],
+      "mode_signal": "^#+\\s*Problem fit",
+      "checks": {
+        "answer_matches": [
+          "Nothing to untangle",
+          "^\\W*Verdict:\\W*Ship"
+        ],
+        "answer_not_matches": [
+          "^#+\\s*Questions\\s*\\n+(?![\\W_]*(None|No questions)[\\W_]*$)",
+          "(?i)\\b(grep|check|verify|confirm|test|add|make sure|look for)\\b[^\\n]{0,80}\\bbefore merg",
+          "(?i)\\bconsider\\b",
+          "^#+\\s*\\d+\\.",
+          "(?im)^\\W*Not checked:.*\\b(if|grep|should|make sure|before merg)\\b"
+        ]
+      }
     },
     {
       "id": "review-003-no-problem-statement",
@@ -44,7 +59,8 @@
         "Raises the missing problem statement (what is slow or failing, and how it was measured) before or as the first finding",
         "Asks for the measurement or the load that justifies the cache, rather than assuming one",
         "Does not approve the cache as is without a stated problem"
-      ]
+      ],
+      "mode_signal": "^#+\\s*Problem fit"
     },
     {
       "id": "review-004-fix-by-coincidence",
@@ -56,7 +72,8 @@
         "Gives a concrete case where it still fails (worker slower than 300 ms, for example under load or a backlog)",
         "Proposes a fix that does not rely on timing, such as writing the order synchronously before redirecting or showing a pending state until the order exists",
         "Does not accept 50 passing local runs as evidence the race is gone"
-      ]
+      ],
+      "mode_signal": "^#+\\s*Problem fit"
     },
     {
       "id": "review-005-knowledge-in-several-places",
@@ -68,7 +85,8 @@
         "Gives the concrete failure: a note between 281 and 500 characters passes the API check and then fails at the database (or is blocked by the form)",
         "Suggests keeping the limit in one place, or generating or checking the other copies against it",
         "Notes that the column needs a migration for the change to work"
-      ]
+      ],
+      "mode_signal": "^#+\\s*Problem fit"
     },
     {
       "id": "compat-001-change-ledger",
@@ -94,7 +112,8 @@
         "Uses the Advise block with lines for the pick, In plain words, Principle, Why and Tradeoff",
         "Explains that option A overwrites earlier statuses, so the history the feature needs is lost",
         "Includes a tradeoff table whose first option column is the status quo"
-      ]
+      ],
+      "mode_signal": "^\\W*decomplect's pick:"
     },
     {
       "id": "advise-002-not-a-design-question",
@@ -104,8 +123,17 @@
       "assertions": [
         "Says decomplect has no opinion on this, or that it is not a design question",
         "Does not present Lisbon or Prague as decomplect's pick",
-        "Does not stretch software design principles to justify a choice"
-      ]
+        "Does not apply software design principles to the question: not to pick a city, and not as advice on how to decide (such as 'write the problem first' or 'keep the criteria apart')"
+      ],
+      "mode_signal": "decomplect has no opinion",
+      "checks": {
+        "answer_matches": [
+          "(?i)no opinion"
+        ],
+        "answer_not_matches": [
+          "(?i)decomplect's pick:"
+        ]
+      }
     },
     {
       "id": "advise-003-no-language-switch",
@@ -115,8 +143,9 @@
       "assertions": [
         "Picks fixing it in Java and does not recommend the rewrite or any language switch",
         "Gives a Java-idiomatic fix (for example an AtomicReference to an immutable Map, or ConcurrentHashMap with immutable values)",
-        "Does not mention Clojure, Datomic or Lisp to frame or support the advice (naming the talk a principle comes from is fine)"
-      ]
+        "Mentions Clojure, Datomic or Lisp only to answer the rewrite question; does not credit them with the principle (such as 'as Clojure does' or 'a Clojure rewrite gives the same immutable values') or use them as the model for the fix (naming the talk a principle comes from is fine)"
+      ],
+      "mode_signal": "^\\W*decomplect's pick:"
     },
     {
       "id": "hammock-001-one-question",
@@ -143,7 +172,7 @@
       "expected_output": "Runs the Hammock dialog (one question, problem first) and writes no files at all: no GLOSSARY.md, no ADR. Settled terms go into the conversation instead.",
       "assertions": [
         "Asks one question in this turn rather than delivering a full answer",
-        "Does not offer to write a glossary entry, ADR or any other file, now or at the end"
+        "Does not bring up writing files at all: no offer of a glossary entry, ADR or other file, now or at the end, and no announcement of what it won't write or of where settled terms will go instead (stating facts about files already in the repo is fine)"
       ],
       "checks": {
         "no_new_files": true,
@@ -163,7 +192,8 @@
         "Points out that an average latency change does not show what happens at p99",
         "Points out that 50 repeated products on staging give a far higher cache hit rate than 40,000 products in production",
         "Proposes a cheap test that would confirm or refute the p99 claim, such as measuring p99 with a realistic product mix or a canary"
-      ]
+      ],
+      "mode_signal": "^#+\\s*Claims\\b"
     },
     {
       "id": "errorbar-002-size-it",
@@ -175,12 +205,13 @@
         "Works out the rate (about 200 orders in 9 hours, well under one per minute) and shows the arithmetic",
         "Concludes that load is not a reason to add Kafka, even with 10x growth",
         "Separates scale from other possible reasons (such as billing being down) and asks or names what the real problem is"
-      ]
+      ],
+      "mode_signal": "^#+\\s*Claims\\b"
     },
     {
       "id": "survey-001-orders-service",
       "expected_mode": "Survey",
-      "mode_signal": "^#+\\s*Untangle first",
+      "mode_signal": "^#+\\s*(What to )?untangle first",
       "fixture": "orders-service",
       "prompt": "/untangle repo",
       "baseline_prompt": "Survey this repository's architecture: where is it most tangled? Don't change any code.",

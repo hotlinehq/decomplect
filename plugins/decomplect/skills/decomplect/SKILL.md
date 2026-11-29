@@ -15,7 +15,11 @@ measuring systems and sizing designs (see `references/errorbar-sources.md`).
 Apply them to **any language and stack**: Java, Go, TypeScript, Python, Rust, C#, SQL,
 infrastructure, service meshes. Never recommend switching languages. Translate each idea
 into the idioms of the code in front of you, and don't bring in Clojure, Datomic or Lisp,
-not even to compare, unless the code is written in them.
+not even to compare, unless the code is written in them. When someone proposes a
+rewrite in another language, answer it in one sentence (keep the language: the cause
+is in the design, not the language), then give the fix in theirs. Don't credit the
+other language with the principle ("as Clojure does") or give the rewrite a column
+in a tradeoff table.
 
 ## Terms
 
@@ -76,7 +80,8 @@ revisit, use **ADR check**.
 ### Review (PR, diff, design doc, ADR, schema, API)
 
 1. Establish what the change is *for*. Find the problem statement (PR body, linked
-   issue, design doc). If there is none, say so first; that is a finding.
+   issue, design doc). If there is none, say so first; that is a finding, and it is
+   finding 1, ahead of any code finding whatever their severity.
    If the repo keeps ADRs, read the accepted ones that touch this change (see
    "Reviewing against ADRs" in `references/adr.md`) and flag contradictions.
    If it keeps a glossary, check the change's names against it
@@ -98,7 +103,10 @@ revisit, use **ADR check**.
    really is overwritten, the two places really must change together, the consumer
    really reads what changed. A choice an accepted ADR records is a decision, not a
    finding, unless the change trips its "Revisit if" or the expected load already
-   crosses it. No style taste, no "consider", no vague worries.
+   crosses it. No style taste, no "consider", no vague worries. If the code is
+   correct for every input it really gets, and the harm needs a change nobody has
+   planned ("if someone later adds tax here"), or an input it never sees (amounts
+   past 2^53 cents), there is no case: drop it.
 5. For each finding, name **what is complected with what**, the consequence in
    change cost or reasoning cost, a concrete, language-appropriate
    alternative, and a plain-language explanation of what the rule means here.
@@ -149,6 +157,11 @@ folder) starts it. Follow `references/survey.md`:
 5. Rank at most 10 findings by change cost, and say how many smaller ones you left
    out. End with what to untangle first, the Verdict and Not checked lines, and the
    parts you did not read.
+
+The report has its own shape, not Review's: `## What this codebase does`, `## Map`,
+`## Findings`, `## What is already simple`, `## Untangle first`, then the Verdict and
+Not checked lines (the template is under "Output" in `references/survey.md`). It
+has no Problem fit or Questions section.
 
 Survey is a one-shot report: it changes no code and writes no files.
 
@@ -202,7 +215,9 @@ Not checked: <one line, only if the pick rests on something you could not confir
    card; the table goes below the question.
 
 If the question isn't about design (naming a file, picking a date, a matter of
-taste), say "decomplect has no opinion here" rather than inventing one. The pick is
+taste), answer "decomplect has no opinion here" and one sentence on why, then stop.
+Don't pick, and don't apply the principles to it any other way: no advice on how
+to decide, no "write the problem first", no criteria to keep apart. The pick is
 advice, not the decision: the person still chooses. Once they have chosen, offer
 in one line: "Want this saved as an ADR?", but only if the decision passes the ADR
 test in `references/adr.md` (hard to reverse, surprising without context, a real
@@ -241,9 +256,11 @@ The `/hammock` command starts it. Follow `references/hammock.md` for the dialog 
    the decisions that pass the ADR test in `references/adr.md`, and an RFC
    (`references/rfc.md`) if the decisions add up to a change others must agree to.
 9. **No docs.** If the person says "no docs", write no files at all: no glossary
-   entries, no ADRs and no RFC. Don't offer any, and don't announce what you
-   won't write; just run the dialog. At the end, settled terms and ADR-worthy
-   decisions go into the decision list, so nothing is lost.
+   entries, no ADRs and no RFC. Don't offer any, don't announce what you won't
+   write, and don't say where terms or decisions will go instead ("no files, so
+   terms go in the list at the end" is an announcement too): just run the dialog.
+   When it ends, put settled terms and ADR-worthy decisions in the decision list,
+   so nothing is lost.
 
 ### Error Bar (check the claims behind a design)
 
@@ -324,7 +341,8 @@ decisions in it that pass the ADR test.
 
 ## Output format
 
-Lead with a verdict in one or two sentences. Then:
+Lead with the outcome in one or two plain sentences, with no label (the
+`Verdict:` label belongs to the closing line only). Then:
 
 ```
 ## Problem fit
@@ -350,16 +368,20 @@ Verdict: <Ship. | Fix 1 and 3 first. | Rethink before building: <why, in a few w
 Not checked: <one line: what mattered that you could not read, run or confirm>
 ```
 
-Number findings 1, 2, 3 across all severities, most severe first, so the person can
+Number findings 1, 2, 3 across all severities, most severe first (a missing problem statement still comes first), so the person can
 say "fix 2 and 5". End with the Verdict line, and the Not checked line whenever
 something that mattered went unchecked. Not checked is one line that names what
 you could not read or run (for example "callers outside this diff"). It is not
 a to-do list: no "grep for X before merging", no "if any exist, ...", no
 questions about inputs. A worry it would need to explain is a finding with a
-concrete case, or nothing. Nothing found: the verdict, Problem fit,
-`Nothing to untangle. Ship.`, What is already simple, and one line on what you checked.
-Nothing else: no "things to check", no optional nits, no test suggestions, no
-"consider" lines. A worry without a concrete case is not a finding, and it does not
+concrete case, or nothing. Nothing found: the opening sentence, Problem fit,
+`Nothing to untangle. Ship.` under Findings, What is already simple, one line on
+what you checked, then `Verdict: Ship.` as the closing line (and Not checked if needed).
+Nothing else: no Questions section, no "things to check", no optional nits, no
+test suggestions, no "consider" lines, and no advice for later ("if multi-currency
+ever arrives, ...") in What is already simple or anywhere else. Not checked then names only what you could
+not see ("other call sites of the old format"), never what might be wrong there or
+what to do about it. A worry without a concrete case is not a finding, and it does not
 become one under another heading.
 
 **Every finding must be understandable without knowing the principles.** The

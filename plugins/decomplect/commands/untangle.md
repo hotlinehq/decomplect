@@ -23,4 +23,6 @@ every changed function, field, type or table, internal ones too, before judging
 compatibility. Say which load you assumed. Check every finding against the code before
 reporting it (Review step 4: no concrete case, no finding). Produce the review in the
 skill's output format: findings numbered across severities, an "In plain words" line on
-every finding, and the Verdict and Not checked lines at the end.
+every finding, and the Verdict and Not checked lines at the end. A Survey uses the
+Survey report shape instead (`references/survey.md`, "Output"): What this codebase
+does, Map, Findings, What is already simple, Untangle first, Verdict, Not checked.
