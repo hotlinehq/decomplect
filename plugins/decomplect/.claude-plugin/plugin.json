@@ -1,6 +1,6 @@
 {
   "name": "decomplect",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Architecture-aware code review for any language. Reviews PRs, diffs and design docs for tangled responsibilities, hidden state, breaking API and schema changes, and fixes that only work by coincidence, with numbered findings and a ship/fix verdict. Also surveys a whole repo for its worst tangles, checks the numbers behind a design, writes RFCs and ADRs, and checks the code still follows them.",
   "author": {
     "name": "The Decomplect contributors"
