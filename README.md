@@ -65,10 +65,9 @@ upload it in Settings > Capabilities > Skills. claude.ai has no slash commands o
 agents, so ask in words instead: "untangle this PR", "hammock this with decomplect",
 "errorbar this design".
 
-**Copy the files (no plugin):** per repo, copy `.claude/` into the repository root
-and commit. For all your projects, copy `.claude/skills/decomplect` to
-`~/.claude/skills/`, `.claude/agents/decomplect.md` to `~/.claude/agents/`, and the
-five files in `.claude/commands/` to `~/.claude/commands/`.
+**Copy the files (no plugin):** the plugin lives in `plugins/decomplect/`. Per repo,
+copy its `skills/`, `commands/` and `agents/` folders into the repository's `.claude/`
+folder and commit. For all your projects, copy them into `~/.claude/` instead.
 
 ## Commands
 

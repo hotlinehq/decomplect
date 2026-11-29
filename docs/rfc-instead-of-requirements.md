@@ -3,7 +3,7 @@
 Left alone, Claude writes plans and requirements in a new shape every time:
 `REQUIREMENTS.md`, `PLAN.md`, `spec.md`, each with its own headings. With decomplect
 installed, `/rfc` writes them in one shape instead: the RFC (Request For Change)
-template in [`references/rfc.md`](../.claude/skills/decomplect/references/rfc.md).
+template in [`references/rfc.md`](../plugins/decomplect/skills/decomplect/references/rfc.md).
 
 ## The sections
 

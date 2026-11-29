@@ -23,7 +23,7 @@ rm -f "$out"
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-cp -R .claude/skills/decomplect "$stage/decomplect"
+cp -R plugins/decomplect/skills/decomplect "$stage/decomplect"
 cp LICENSE NOTICE "$stage/decomplect/"
 find "$stage/decomplect" -name '.*' -exec rm -rf {} +
 find "$stage" -type d -exec chmod 755 {} +

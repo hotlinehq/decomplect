@@ -4,12 +4,14 @@ Decomplect ships two ways from this repo: as a Claude Code plugin and as a skill
 zip for claude.ai, attached to each GitHub release.
 
 The repo is its own marketplace (`.claude-plugin/marketplace.json`), which lists
-one plugin in `plugins/decomplect/`. That folder is built from `.claude/` by
-`scripts/build-plugin.sh`, so edit `.claude/` and rebuild, never the copy. The copy
-holds only Markdown, JSON, the icon and the license, cuts each command's
-`allowed-tools` to Read, Grep and Glob, and has the agent load the skill by name.
-Those are the rules Anthropic's plugin directory applies to unverified publishers.
-Its `README.md` and `.claude-plugin/plugin.json` are written by hand.
+one plugin, `plugins/decomplect/`: the skill, the commands, the agent, the icon and
+`.claude-plugin/plugin.json`. That folder is the only copy of the skill. The evals
+copy it into each test folder's `.claude/`, and the skill zip is built from it.
+
+The folder keeps to the rules Anthropic's plugin directory applies to unverified
+publishers: only Markdown, JSON and PNG files, no symlinks, and each command's
+`allowed-tools` cut to Read, Grep, Glob and LS. `scripts/check-skill.sh` checks
+all of these.
 
 ## Cut a release
 
@@ -36,15 +38,12 @@ fails before it can reach a release:
   skill it also checks claude.ai's upload limits: a kebab-case `name` that matches
   its folder, at most 64 characters, and a `description` of at most 1024 characters
   with no `<` or `>`. Pass `--tag vX.Y.Z` to also check the version.
-- `scripts/build-plugin.sh` rebuilds `plugins/decomplect/`; CI fails if that
-  changes anything, which means someone edited `.claude/` without rebuilding.
 - `claude plugin validate .` checks the marketplace and plugin manifests.
 
 Run them locally before tagging (needs `yq`, `jq` and Claude Code):
 
 ```bash
 scripts/check-skill.sh
-scripts/build-plugin.sh && git status --short plugins/
 claude plugin validate .
 ```
 

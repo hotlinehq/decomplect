@@ -1,11 +1,12 @@
 # decomplect
 
-This repo is the decomplect skill: `.claude/` (skill, agent, commands),
-`SKILL.single-file.md` (a one-file copy of the skill), and `evals/`.
+This repo is the decomplect skill: `plugins/decomplect/` (the plugin: skill,
+agent, commands), `SKILL.single-file.md` (a one-file copy of the skill), and
+`evals/`.
 
 ## Before opening a pull request
 
-If the change touches `.claude/`, `SKILL.single-file.md` or `evals/`:
+If the change touches `plugins/decomplect/`, `SKILL.single-file.md` or `evals/`:
 
 1. Commit the change first, so the run is tagged with its commit.
 2. Run the evals, both conditions, with the model used by the latest run in
@@ -34,8 +35,8 @@ If the change touches `.claude/`, `SKILL.single-file.md` or `evals/`:
 If the change touches neither, no eval run is needed; say so in the PR.
 
 When the skill changes, keep `SKILL.single-file.md` in step with
-`.claude/skills/decomplect/`.
+`plugins/decomplect/skills/decomplect/`.
 
-`plugins/decomplect/` (the installable plugin) is built from `.claude/`: edit
-`.claude/`, never the copy, then run `scripts/build-plugin.sh` and commit the
-result. CI fails when the copy is out of date.
+Keep `plugins/decomplect/` to Markdown, JSON and the icon, and each command's
+`allowed-tools` to Read, Grep and Glob: Anthropic's plugin directory refuses
+anything else from unverified publishers (see `docs/releasing.md`).

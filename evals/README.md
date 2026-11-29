@@ -83,7 +83,7 @@ it finds one.
 
 ## When you change the skill
 
-Before opening a PR that changes `.claude/` or `evals/`:
+Before opening a PR that changes `plugins/decomplect/` or `evals/`:
 
 1. Commit the change, then run the whole set, both conditions, with the same
    model as the last run in `results/` (see its `meta.json`), so the numbers

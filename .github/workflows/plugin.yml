@@ -25,15 +25,6 @@ jobs:
       - name: Check frontmatter
         run: scripts/check-skill.sh ${{ startsWith(github.ref, 'refs/tags/v') && format('--tag {0}', github.ref_name) || '' }}
 
-      - name: Check plugins/decomplect is built from .claude/
-        run: |
-          scripts/build-plugin.sh
-          if [ -n "$(git status --porcelain plugins/)" ]; then
-            git status --short plugins/
-            echo "::error::plugins/decomplect is out of date. Run scripts/build-plugin.sh and commit the result."
-            exit 1
-          fi
-
       - uses: actions/setup-node@v6
         with:
           node-version: "22"

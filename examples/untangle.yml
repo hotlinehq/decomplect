@@ -36,7 +36,7 @@ jobs:
             PR NUMBER: ${{ github.event.pull_request.number }}
             BASE: ${{ github.event.pull_request.base.ref }}
 
-            Use the decomplect skill (.claude/skills/decomplect/SKILL.md)
+            Use the decomplect skill
             in Review mode on this pull request. The PR branch is checked out.
 
             1. Read the PR title and body with `gh pr view` to find the problem statement.
