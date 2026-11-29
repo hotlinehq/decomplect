@@ -6,7 +6,9 @@ agent, commands), `SKILL.single-file.md` (a one-file copy of the skill), and
 
 ## Before opening a pull request
 
-If the change touches `plugins/decomplect/`, `SKILL.single-file.md` or `evals/`:
+If the change touches the skill's behaviour (the skill, its references, the
+commands or the agent under `plugins/decomplect/`, `SKILL.single-file.md`) or
+`evals/`:
 
 1. Commit the change first, so the run is tagged with its commit.
 2. Run the evals, both conditions, with the model used by the latest run in
@@ -39,7 +41,9 @@ If the change touches `plugins/decomplect/`, `SKILL.single-file.md` or `evals/`:
    (a case that fails 1 run in 5 still passes 3 of 3 half the time), so a drop is
    never "noise" unless it passes 5 of 5 on the re-run.
 
-If the change touches neither, no eval run is needed; say so in the PR.
+If the change touches neither, no eval run is needed; say so in the PR. A
+release (bumping `version` in `plugins/decomplect/.claude-plugin/plugin.json`,
+see `docs/releasing.md`) or other manifest-only change needs no eval run.
 
 When the skill changes, keep `SKILL.single-file.md` in step with
 `plugins/decomplect/skills/decomplect/`.
