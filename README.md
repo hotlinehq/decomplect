@@ -70,15 +70,6 @@ and commit. For all your projects, copy `.claude/skills/decomplect` to
 `~/.claude/skills/`, `.claude/agents/decomplect.md` to `~/.claude/agents/`, and the
 five files in `.claude/commands/` to `~/.claude/commands/`.
 
-### Releasing
-
-Bump `version` in `.claude-plugin/plugin.json`, merge, then push a matching tag
-(`git tag v0.2.0 && git push origin v0.2.0`). The Plugin workflow checks every
-frontmatter with a YAML parser, validates the plugin and marketplace manifests,
-checks the tag matches the version, builds the skill zip
-(`scripts/build-skill-zip.sh`) and attaches it to the GitHub release. The
-same checks run on every pull request (`scripts/check-skill.sh` locally; it needs `yq` and `jq`).
-
 ## Commands
 
 ### `/hammock`: shape the problem and decide
@@ -217,3 +208,4 @@ and commit the results in `evals/results/`; see [evals/README.md](evals/README.m
 ## Notes
 
 Sources, credits and licensing are in [docs/notes.md](docs/notes.md).
+How releases are cut is in [docs/releasing.md](docs/releasing.md).
