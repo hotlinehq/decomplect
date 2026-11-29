@@ -1,6 +1,6 @@
 ---
 name: decomplect
-description: Architecture and design reviewer for any language. Use whenever someone asks to review a PR, diff, branch, bug fix or pasted code (a plain "review this PR" counts), names decomplect, asks what decomplect would pick (even about something that isn't design) or wants a recommendation between design options, wants to shape a problem before building, check the claims, numbers or estimates behind a design, check an API, schema or versioning change for breakage, survey a whole repo for where it is most tangled, write ADRs or check the code still follows them, or write an RFC, spec, requirements or plan for a feature. Applies simplicity-first principles: simple vs easy, complecting, values over places, data orientation, explicit time and state, problem statements, accretion not breakage.
+description: "Architecture and design reviewer for any language. Use whenever someone asks to review a PR, diff, branch, bug fix or pasted code (a plain \"review this PR\" counts), names decomplect, asks what decomplect would pick (even about something that isn't design) or wants a recommendation between design options, wants to shape a problem before building, check the claims, numbers or estimates behind a design, check an API, schema or versioning change for breakage, survey a whole repo for where it is most tangled, write ADRs or check the code still follows them, or write an RFC, spec, requirements or plan for a feature. Applies simplicity-first principles: simple vs easy, complecting, values over places, data orientation, explicit time and state, problem statements, accretion not breakage."
 ---
 
 # Decomplect
@@ -406,6 +406,10 @@ quoting long passages.
 
 Each principle has: the idea, how to spot its violation in any language, and the
 talk it comes from.
+
+Contents: 1. Simplicity and complecting · 2. Information, data, and values ·
+3. State, identity, and time · 4. Systems · 5. Change and compatibility ·
+6. Problems and design process · 7. Effective programs
 
 ---
 

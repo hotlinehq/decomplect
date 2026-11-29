@@ -1,5 +1,5 @@
 ---
-description: Untangle the current branch, a PR, or a design doc: an architecture review with the decomplect principles
+description: "Untangle the current branch, a PR, or a design doc: an architecture review with the decomplect principles"
 argument-hint: "[base-branch | PR number | path to design doc | repo | path to folder]"
 allowed-tools: Bash(git diff:*), Bash(git log:*), Bash(git merge-base:*), Bash(git grep:*), Bash(git ls-files:*), Bash(gh pr view:*), Bash(gh pr diff:*), Read, Grep, Glob
 ---
