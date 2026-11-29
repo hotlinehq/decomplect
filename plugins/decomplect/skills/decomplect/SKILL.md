@@ -103,7 +103,10 @@ revisit, use **ADR check**.
    really is overwritten, the two places really must change together, the consumer
    really reads what changed. A choice an accepted ADR records is a decision, not a
    finding, unless the change trips its "Revisit if" or the expected load already
-   crosses it. No style taste, no "consider", no vague worries.
+   crosses it. No style taste, no "consider", no vague worries. If the code is
+   correct for every input it really gets, and the harm needs a change nobody has
+   planned ("if someone later adds tax here"), or an input it never sees (amounts
+   past 2^53 cents), there is no case: drop it.
 5. For each finding, name **what is complected with what**, the consequence in
    change cost or reasoning cost, a concrete, language-appropriate
    alternative, and a plain-language explanation of what the rule means here.
