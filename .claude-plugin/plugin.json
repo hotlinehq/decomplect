@@ -1,7 +1,7 @@
 {
   "name": "decomplect",
   "version": "0.1.0",
-  "description": "A language-agnostic architect: reviews PRs, designs, APIs and schemas for complecting, hidden state and breaking changes, and walks you through problem-first design, RFCs and ADRs.",
+  "description": "Architecture-aware code review for any language. Reviews PRs, diffs and design docs for tangled responsibilities, hidden state, breaking API and schema changes, and fixes that only work by coincidence, with numbered findings and a ship/fix verdict. Also surveys a whole repo for its worst tangles, checks the numbers behind a design, writes RFCs and ADRs, and checks the code still follows them.",
   "author": {
     "name": "The Decomplect contributors"
   },
@@ -9,9 +9,14 @@
   "repository": "https://github.com/hotlinehq/decomplect",
   "license": "Apache-2.0",
   "keywords": [
+    "code-review",
+    "pr-review",
     "architecture",
     "design-review",
-    "code-review",
+    "api-review",
+    "breaking-changes",
+    "refactoring",
+    "technical-debt",
     "adr",
     "rfc",
     "simplicity"
