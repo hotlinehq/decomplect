@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "decomplect",
-      "source": "./",
+      "source": "./plugins/decomplect",
       "description": "Code and design review that catches what linters miss: tangled modules, hidden state, breaking API changes. /untangle reviews a PR or surveys a repo, /hammock shapes a decision, /errorbar checks the numbers, /rfc and /adr-check write and enforce decisions.",
       "category": "code-review",
       "tags": [

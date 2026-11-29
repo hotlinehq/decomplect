@@ -1,7 +1,7 @@
 ---
 description: Write an RFC (Request For Change) for a feature or change, in decomplect's RFC template
 argument-hint: "[draft] <change to propose | path to notes or requirements file>"
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git log:*), Bash(git diff:*), Bash(git ls-files:*), Bash(gh pr view:*), Bash(gh issue view:*)
+allowed-tools: Read, Grep, Glob
 ---
 
 Use the `decomplect` skill in **RFC** mode (`references/rfc.md`).

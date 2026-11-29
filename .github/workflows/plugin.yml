@@ -3,7 +3,7 @@ name: Plugin
 # On every PR and push to main: check that the frontmatter parses and the plugin
 # manifests are valid, so a broken file never reaches a release.
 # On a version tag (v1.2.3): run the same checks, check the tag matches
-# .claude-plugin/plugin.json, build the claude.ai skill zip and attach it to the
+# plugins/decomplect/.claude-plugin/plugin.json, build the claude.ai skill zip and attach it to the
 # GitHub release for that tag.
 
 on:

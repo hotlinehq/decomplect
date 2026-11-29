@@ -10,14 +10,14 @@ Where decomplect's ideas come from, what it borrows, and what the license covers
 - Some workflow ideas in Hammock mode and the glossary (rounds, the closing decision
   list, the ADR test) were inspired by Matt Pocock's
   [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). Credited in
-  [references/sources.md](../.claude/skills/decomplect/references/sources.md); no text is copied.
+  [references/sources.md](../plugins/decomplect/skills/decomplect/references/sources.md); no text is copied.
 - The review's "no concrete case, no finding" check, reading past the diff, the
   stated load, the numbered findings with a Verdict and Not checked footer, the
   whole-repo survey and the tripwire ledger in `/adr-check` were inspired by
   Dietrich Gebert's [ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
-  Credited in [references/sources.md](../.claude/skills/decomplect/references/sources.md); no text is copied.
+  Credited in [references/sources.md](../plugins/decomplect/skills/decomplect/references/sources.md); no text is copied.
 - Error Bar mode's principles are our summaries with short quotes for citation; the
-  linked essays, talks and papers are in [references/errorbar-sources.md](../.claude/skills/decomplect/references/errorbar-sources.md). Three of its
+  linked essays, talks and papers are in [references/errorbar-sources.md](../plugins/decomplect/skills/decomplect/references/errorbar-sources.md). Three of its
   steps were inspired by skills in four public repositories, credited there; no text is
   copied.
 - The eval format in `evals/` (prompt, expected output, assertions, expected mode)

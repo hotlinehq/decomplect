@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Check that everything the plugin and the skill zip ship has valid frontmatter.
+# Check that everything the plugin and the skill zip ship has valid frontmatter,
+# and that plugins/decomplect keeps to the plugin directory's rules.
 #
 # Parses each file's frontmatter with a real YAML parser (yq), because Claude
 # Code's loader is lenient: a broken description can look fine locally while
@@ -87,18 +88,40 @@ check_skill() {
   fi
 }
 
-for skill in .claude/skills/*/SKILL.md; do
+for skill in plugins/decomplect/skills/*/SKILL.md; do
   check_skill "$skill" "$(basename "$(dirname "$skill")")"
 done
 [[ -f SKILL.single-file.md ]] && check_skill SKILL.single-file.md ""
-for agent in .claude/agents/*.md; do
+for agent in plugins/decomplect/agents/*.md; do
   check "$agent" name description
 done
-for command in .claude/commands/*.md; do
-  check "$command" description
+for command in plugins/decomplect/commands/*.md; do
+  check "$command" description || continue
+  # Anthropic's directory accepts only these from unverified publishers.
+  tools=$(jq -r '."allowed-tools" // "" | if type == "array" then join(",") else . end' <<<"$json")
+  IFS=',' read -ra list <<<"$tools"
+  for tool in "${list[@]}"; do
+    tool=${tool// /}
+    case $tool in
+      ""|Read|Grep|Glob|LS) ;;
+      *) fail "$command" "allowed-tools has '$tool'; the plugin directory accepts only Read, Grep, Glob and LS" ;;
+    esac
+  done
 done
 
-manifest=.claude-plugin/plugin.json
+# The plugin directory refuses other files (scripts, configs, SVGs) from
+# unverified publishers.
+while IFS= read -r file; do
+  case $file in
+    *.md|*.json|*.png) ;;
+    *) fail "$file" "only Markdown, JSON and PNG files may be in plugins/decomplect" ;;
+  esac
+  if [[ -L $file ]]; then
+    fail "$file" "symlinks are not accepted by the plugin directory"
+  fi
+done < <(find plugins/decomplect \( -type f -o -type l \) | LC_ALL=C sort)
+
+manifest=plugins/decomplect/.claude-plugin/plugin.json
 if ! version=$(jq -er '.version' "$manifest" 2>/dev/null); then
   fail "$manifest" "cannot read a version from it"
 elif [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+].+)?$ ]]; then

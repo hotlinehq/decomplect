@@ -1,7 +1,7 @@
 ---
 description: Check that the code still follows its accepted ADRs, and which decisions are due for a revisit
 argument-hint: "[ADR number(s) | path to ADR folder]"
-allowed-tools: Bash(git grep:*), Bash(git log:*), Bash(git ls-files:*), Read, Grep, Glob
+allowed-tools: Read, Grep, Glob
 ---
 
 Use the `decomplect` skill in **ADR check** mode ("Checking the ADR log" in

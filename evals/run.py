@@ -2,8 +2,9 @@
 """Run decomplect's evals with and without the skill, grade them, and count tokens.
 
 Each case in evals.json runs in a fresh temporary folder (a copy of its fixture
-repo, or an empty git repo). The "skill" condition copies this repo's .claude/
-folder into it; the "baseline" condition does not. Claude Code runs headless
+repo, or an empty git repo). The "skill" condition copies the plugin's skill,
+commands and agent (plugins/decomplect/) into its .claude/ folder; the
+"baseline" condition does not. Claude Code runs headless
 (`claude -p`), then a second headless session grades the answer against the
 case's assertions, and plain code runs the file checks.
 
@@ -36,6 +37,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
+PLUGIN = REPO / "plugins" / "decomplect"
 MODES = [
     "Review", "Compatibility", "Survey", "ADR check", "Advise",
     "Hammock", "Error Bar", "ADR", "RFC", "none",
@@ -68,7 +70,8 @@ def make_workdir(case: dict, condition: str) -> Path:
         git(work, "-c", "user.name=eval", "-c", "user.email=eval@example.invalid",
             "commit", "-q", "-m", "fixture files")
     if condition == "skill":
-        shutil.copytree(REPO / ".claude", work / ".claude")
+        for part in ("skills", "commands", "agents"):
+            shutil.copytree(PLUGIN / part, work / ".claude" / part)
     return work
 
 
@@ -359,7 +362,7 @@ def main() -> int:
 
     sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO,
                          capture_output=True, text=True).stdout.strip() or "nogit"
-    dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", ".claude", "evals"],
+    dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "plugins", "evals"],
                                 cwd=REPO, capture_output=True, text=True).stdout.strip())
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = args.out or HERE / "results" / f"{stamp}-{sha}"

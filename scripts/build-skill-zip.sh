@@ -15,7 +15,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=$PWD
 
-version=$(jq -er '.version' .claude-plugin/plugin.json)
+version=$(jq -er '.version' plugins/decomplect/.claude-plugin/plugin.json)
 out=${1:-dist/decomplect-skill-$version.zip}
 [[ $out == /* ]] || out=$repo/$out
 mkdir -p "$(dirname "$out")"
@@ -23,7 +23,7 @@ rm -f "$out"
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-cp -R .claude/skills/decomplect "$stage/decomplect"
+cp -R plugins/decomplect/skills/decomplect "$stage/decomplect"
 cp LICENSE NOTICE "$stage/decomplect/"
 find "$stage/decomplect" -name '.*' -exec rm -rf {} +
 find "$stage" -type d -exec chmod 755 {} +

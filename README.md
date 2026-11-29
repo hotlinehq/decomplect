@@ -65,10 +65,9 @@ upload it in Settings > Capabilities > Skills. claude.ai has no slash commands o
 agents, so ask in words instead: "untangle this PR", "hammock this with decomplect",
 "errorbar this design".
 
-**Copy the files (no plugin):** per repo, copy `.claude/` into the repository root
-and commit. For all your projects, copy `.claude/skills/decomplect` to
-`~/.claude/skills/`, `.claude/agents/decomplect.md` to `~/.claude/agents/`, and the
-five files in `.claude/commands/` to `~/.claude/commands/`.
+**Copy the files (no plugin):** the plugin lives in `plugins/decomplect/`. Per repo,
+copy its `skills/`, `commands/` and `agents/` folders into the repository's `.claude/`
+folder and commit. For all your projects, copy them into `~/.claude/` instead.
 
 ## Commands
 
@@ -198,14 +197,9 @@ to make it the format Claude uses for every plan or requirements file.
   rewritten. Reviews flag changes that contradict an accepted ADR. See
   [docs/tradeoff-table.md](docs/tradeoff-table.md) for why the table matters.
 
-## Evals
-
-`evals/` holds 17 cases, each a pitfall the skill should avoid, and a runner
-that runs each one with and without the skill, grades the answers and counts
-tokens. Run `python3 evals/run.py` before opening a PR that changes the skill,
-and commit the results in `evals/results/`; see [evals/README.md](evals/README.md).
-
 ## Notes
 
 Sources, credits and licensing are in [docs/notes.md](docs/notes.md).
 How releases are cut is in [docs/releasing.md](docs/releasing.md).
+The skill is tested by evals that run each case with and without it; see
+[evals/README.md](evals/README.md).

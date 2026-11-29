@@ -1,7 +1,7 @@
 ---
 description: Shape a problem and reach a decision with decomplect, one question at a time
 argument-hint: "[no docs] <problem, idea or design question>"
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git log:*), Bash(git diff:*), Bash(git ls-files:*)
+allowed-tools: Read, Grep, Glob
 ---
 
 Use the `decomplect` skill in **Hammock** mode.

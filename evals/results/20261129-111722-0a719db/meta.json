@@ -1,0 +1,15 @@
+{
+  "started": "20261129-111722",
+  "commit": "0a719db",
+  "uncommitted_changes": false,
+  "model": "claude-sonnet-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "conditions": [
+    "skill"
+  ],
+  "runs": 3,
+  "cases": [
+    "advise-002-not-a-design-question",
+    "hammock-001-one-question"
+  ]
+}
