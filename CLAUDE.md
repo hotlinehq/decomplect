@@ -24,6 +24,14 @@ If the change touches `.claude/`, `SKILL.single-file.md` or `evals/`:
    before and fails now. One run is noisy, so re-run a case that changed with
    `--cases <id> --runs 3` before calling it a regression.
 
+5. **No drops.** A PR must not leave a skill-condition assertion, file check or
+   right-mode result failing that passed in the previous run. For each one that
+   drops, re-run it with `--runs 3`, then fix it in the same PR. Target the
+   failure itself: change the skill text, the case or the runner where that
+   failure comes from, then re-run that case 3 times to show it passes. Do not
+   ship a drop as "noise" unless it passes 3 of 3 on the re-run; a case that
+   fails even 1 of 3 is a weakness to fix, not noise.
+
 If the change touches neither, no eval run is needed; say so in the PR.
 
 When the skill changes, keep `SKILL.single-file.md` in step with
