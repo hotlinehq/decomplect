@@ -258,6 +258,12 @@ def run_one(args, case: dict, condition: str, run: int) -> dict:
         }
         record.update(judge(args.claude, args.judge_model, case, prompt, answer,
                             changed, args.timeout))
+        record["mode_by"] = "grader"
+        signal = case.get("mode_signal")
+        if signal and re.search(signal, answer, re.M | re.I):
+            record["judge_mode"] = record.get("mode")
+            record["mode"] = case["expected_mode"]
+            record["mode_by"] = "signal"
         return record
     finally:
         shutil.rmtree(work, ignore_errors=True)

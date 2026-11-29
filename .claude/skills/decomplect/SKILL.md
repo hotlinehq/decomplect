@@ -241,8 +241,9 @@ The `/hammock` command starts it. Follow `references/hammock.md` for the dialog 
    the decisions that pass the ADR test in `references/adr.md`, and an RFC
    (`references/rfc.md`) if the decisions add up to a change others must agree to.
 9. **No docs.** If the person says "no docs", write no files at all: no glossary
-   entries, no ADRs and no RFC. Settled terms and ADR-worthy decisions go into the decision
-   list instead, so nothing is lost.
+   entries, no ADRs and no RFC. Don't offer any, and don't announce what you
+   won't write; just run the dialog. At the end, settled terms and ADR-worthy
+   decisions go into the decision list, so nothing is lost.
 
 ### Error Bar (check the claims behind a design)
 
@@ -351,7 +352,11 @@ Not checked: <one line: what mattered that you could not read, run or confirm>
 
 Number findings 1, 2, 3 across all severities, most severe first, so the person can
 say "fix 2 and 5". End with the Verdict line, and the Not checked line whenever
-something that mattered went unchecked. Nothing found: the verdict, Problem fit,
+something that mattered went unchecked. Not checked is one line that names what
+you could not read or run (for example "callers outside this diff"). It is not
+a to-do list: no "grep for X before merging", no "if any exist, ...", no
+questions about inputs. A worry it would need to explain is a finding with a
+concrete case, or nothing. Nothing found: the verdict, Problem fit,
 `Nothing to untangle. Ship.`, What is already simple, and one line on what you checked.
 Nothing else: no "things to check", no optional nits, no test suggestions, no
 "consider" lines. A worry without a concrete case is not a finding, and it does not
