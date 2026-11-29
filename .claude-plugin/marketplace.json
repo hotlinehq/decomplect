@@ -1,0 +1,23 @@
+{
+  "name": "decomplect",
+  "description": "Architecture-aware code review and design tools for Claude Code: untangle before you build.",
+  "owner": {
+    "name": "The Decomplect contributors"
+  },
+  "plugins": [
+    {
+      "name": "decomplect",
+      "source": "./",
+      "description": "Code and design review that catches what linters miss: tangled modules, hidden state, breaking API changes. /untangle reviews a PR or surveys a repo, /hammock shapes a decision, /errorbar checks the numbers, /rfc and /adr-check write and enforce decisions.",
+      "category": "code-review",
+      "tags": [
+        "code-review",
+        "pr-review",
+        "architecture",
+        "design-review",
+        "api-review",
+        "breaking-changes"
+      ]
+    }
+  ]
+}
