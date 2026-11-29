@@ -312,6 +312,8 @@ def run_one(args, case: dict, condition: str, run: int) -> dict:
             "num_turns": out.get("num_turns"), "tokens": tokens(out),
             "skill_loaded": skill_loaded(out.get("tools_used", [])),
             "tools_used": [t["name"] for t in out.get("tools_used", [])],
+            "tool_calls": [f"{t['name']} {json.dumps(t.get('input') or {})[:160]}"
+                           for t in out.get("tools_used", [])],
             "changed_files": sorted(changed),
             "file_checks": file_checks(case, before, after, answer),
         }

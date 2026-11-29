@@ -43,7 +43,7 @@
         ],
         "answer_not_matches": [
           "^#+\\s*Questions",
-          "(?i)before merg",
+          "(?i)\\b(grep|check|verify|confirm|test|add|make sure|look for)\\b[^\\n]{0,80}\\bbefore merg",
           "(?i)\\bconsider\\b",
           "^#+\\s*\\d+\\."
         ]

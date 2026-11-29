@@ -153,6 +153,11 @@ folder) starts it. Follow the Appendix: Survey section below:
    out. End with what to untangle first, the Verdict and Not checked lines, and the
    parts you did not read.
 
+The report has its own shape, not Review's: `## What this codebase does`, `## Map`,
+`## Findings`, `## What is already simple`, `## Untangle first`, then the Verdict and
+Not checked lines (the template is under "Output" in `references/survey.md`). It
+has no Problem fit or Questions section.
+
 Survey is a one-shot report: it changes no code and writes no files.
 
 ### ADR check (are the recorded decisions still true?)
