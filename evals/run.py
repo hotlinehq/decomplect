@@ -14,6 +14,7 @@ Standard library only. Usage:
     python3 evals/run.py --cases review-001-hidden-clock,advise-001-pick-one
     python3 evals/run.py --conditions skill --runs 3
     python3 evals/run.py --dry-run               # show what would run
+    python3 evals/run.py --suite planted --dry-run   # the planted-flaw pairs
 
 Results go to evals/results/<timestamp>-<commit>/: meta.json (commit, model,
 conditions, runs), results.jsonl with one record per run, and summary.md.
@@ -355,7 +356,125 @@ def flaky_table(records: list[dict]) -> list[str]:
     return out
 
 
-def summarize(records: list[dict]) -> str:
+SHIP = r"^\W*Verdict:\W*Ship\b"
+
+
+def expand_planted(doc: dict) -> list[dict]:
+    """Turn planted.json into ordinary cases: per base, a clean twin and one variant per plant.
+
+    A base is a clean sample. A plant is a minimal edit (find/replace on the
+    prompt) that adds one known flaw. The variant must flag that flaw; the clean
+    twin must ship and must not raise the same flaw, so a review that flags
+    everything scores no better than one that flags nothing (see planted_table).
+    """
+    cases = []
+    for base in doc["bases"]:
+        negatives, clean_assertions = {}, []
+        for p in base["plants"]:
+            negatives[p["id"]] = len(clean_assertions)
+            clean_assertions.append(p["clean_negative"])
+        common = {"expected_mode": base["expected_mode"], "mode_signal": base.get("mode_signal")}
+        cases.append({
+            "id": f"planted-{base['id']}-clean", **common,
+            "prompt": base["prompt"],
+            "expected_output": base["clean_expected"],
+            "assertions": clean_assertions,
+            "checks": {"answer_matches": [SHIP]},
+            "planted": {"base": base["id"], "plant": None, "negatives": negatives},
+        })
+        for p in base["plants"]:
+            prompt = base["prompt"]
+            for e in p["edits"]:
+                n = prompt.count(e["find"])
+                if n != 1:
+                    raise ValueError(f"planted {base['id']}+{p['id']}: edit text found {n} times, "
+                                     f"needs exactly 1: {e['find'][:60]!r}")
+                prompt = prompt.replace(e["find"], e["replace"])
+            checks = {"answer_not_matches": [SHIP]}
+            if p.get("locator"):
+                checks["answer_matches"] = [p["locator"]]
+            cases.append({
+                "id": f"planted-{base['id']}+{p['id']}", **common,
+                "prompt": prompt,
+                "expected_output": f"{p['flags']}. {p['consequence']}. The verdict is not Ship.",
+                "assertions": [p["flags"], p["consequence"]],
+                "checks": checks,
+                "planted": {"base": base["id"], "plant": p["id"], "principle": p.get("principle"),
+                            "locator_check": f"answer matches {p['locator']}" if p.get("locator") else None},
+            })
+    return cases
+
+
+def planted_table(records: list[dict], cases: dict) -> list[str]:
+    """Score planted pairs: did the variant catch its plant, and did the clean twin stay quiet?
+
+    Borrowed from the intervention metric in OpenAI's monitorability-evals
+    (Apache-2.0): a detection only counts when the review of the clean twin did
+    not raise that flaw too. Caught = the "flags" assertion passed and the
+    locator check (if any) matched. Quiet = the clean twin's negative assertion
+    for that plant passed, in the same condition and run.
+    """
+    def check(r, name):
+        return any(x["pass"] for x in r["file_checks"] if x["check"] == name)
+
+    planted = {cid: c["planted"] for cid, c in cases.items() if c.get("planted")}
+    recs = [r for r in records if r["case"] in planted and not r.get("error")]
+    if not recs:
+        return []
+    clean = {(planted[r["case"]]["base"], r["condition"], r["run"]): r
+             for r in recs if planted[r["case"]]["plant"] is None}
+    rows = {}  # (base, plant, condition) -> [(caught, explained, quiet or None)]
+    for r in recs:
+        meta = planted[r["case"]]
+        if meta["plant"] is None:
+            continue
+        caught = r["assertions"][0]["pass"] and (
+            meta["locator_check"] is None or check(r, meta["locator_check"]))
+        explained = r["assertions"][1]["pass"]
+        twin = clean.get((meta["base"], r["condition"], r["run"]))
+        quiet = None
+        if twin:
+            quiet = twin["assertions"][planted[twin["case"]]["negatives"][meta["plant"]]]["pass"]
+        rows.setdefault((meta["base"], meta["plant"], r["condition"]), []).append(
+            (caught, explained, quiet))
+
+    def frac(xs):
+        xs = [x for x in xs if x is not None]
+        return sum(xs), len(xs)
+
+    def fmt(t):
+        return f"{t[0]}/{t[1]}" if t[1] else "n/a"
+
+    lines = ["", "## Planted flaws", "",
+             "Caught: the review flags the planted flaw. Quiet on clean: the review of the "
+             "clean twin does not raise that flaw. Attributable: both, in the same run. "
+             "G-mean is sqrt(caught rate x quiet rate).", "",
+             "| Base | Condition | Caught | Explained | Quiet on clean | Attributable | Clean shipped | G-mean |",
+             "|---|---|---:|---:|---:|---:|---:|---:|"]
+    for base in sorted({k[0] for k in rows}):
+        for cond in ("baseline", "skill"):
+            items = [v for (b, _, c), vs in rows.items() if b == base and c == cond for v in vs]
+            if not items:
+                continue
+            caught = frac([i[0] for i in items])
+            quiet = frac([i[2] for i in items])
+            attrib = frac([None if i[2] is None else (i[0] and i[2]) for i in items])
+            twins = [r for (b, c, _), r in clean.items() if b == base and c == cond]
+            shipped = frac([check(r, f"answer matches {SHIP}") for r in twins])
+            g = ((caught[0] / caught[1]) * (quiet[0] / quiet[1])) ** 0.5 \
+                if caught[1] and quiet[1] else None
+            lines.append(f"| {base} | {cond} | {fmt(caught)} | {fmt(frac([i[1] for i in items]))} | "
+                         f"{fmt(quiet)} | {fmt(attrib)} | {fmt(shipped)} | "
+                         f"{'n/a' if g is None else f'{g:.2f}'} |")
+    lines += ["", "| Plant | Condition | Caught | Explained | Quiet on clean |",
+              "|---|---|---:|---:|---:|"]
+    for (base, plant, cond), items in sorted(rows.items()):
+        lines.append(f"| {base}+{plant} | {cond} | {fmt(frac([i[0] for i in items]))} | "
+                     f"{fmt(frac([i[1] for i in items]))} | {fmt(frac([i[2] for i in items]))} |")
+    return lines
+
+
+def summarize(records: list[dict], cases: dict | None = None) -> str:
     lines = ["| Measure | " + " | ".join(c for c in ("baseline", "skill")) + " |",
              "|---|---:|---:|"]
 
@@ -396,6 +515,7 @@ def summarize(records: list[dict]) -> str:
             f"{r['mode']} | {r['tokens']['total']:,} |")
 
     lines += flaky_table(records)
+    lines += planted_table(records, cases or {})
 
     failed = [(r, x) for r in records for x in r["assertions"] + r["file_checks"]
               if not x["pass"] and r["condition"] == "skill"]
@@ -450,7 +570,7 @@ def regrade(args, cases: dict, conditions: list[str]) -> int:
             fh.flush()
             print(f"[{i}/{len(todo)}] regraded {rec['case']} {rec['condition']} run {rec['run']}",
                   file=sys.stderr)
-    summary = summarize(records)
+    summary = summarize(records, cases)
     (out_dir / "summary.md").write_text(summary)
     print(summary)
     print(f"Results in {out_dir}", file=sys.stderr)
@@ -476,10 +596,17 @@ def main() -> int:
     ap.add_argument("--regrade", type=Path, metavar="RESULTS_DIR",
                     help="grade the answers stored in a results folder again, without "
                          "running new sessions, to measure how much the grader varies")
+    ap.add_argument("--suite", choices=["core", "planted", "all"], default="core",
+                    help="core: evals.json (the default, and what a PR's eval run means); "
+                         "planted: the planted-flaw pairs from planted.json; all: both")
     args = ap.parse_args()
     args.judge_model = args.judge_model or args.model
 
-    cases = json.loads((HERE / "evals.json").read_text())["evals"]
+    cases = []
+    if args.suite in ("core", "all"):
+        cases += json.loads((HERE / "evals.json").read_text())["evals"]
+    if args.suite in ("planted", "all"):
+        cases += expand_planted(json.loads((HERE / "planted.json").read_text()))
     if args.cases:
         wanted = set(args.cases.split(","))
         unknown = wanted - {c["id"] for c in cases}
@@ -516,6 +643,7 @@ def main() -> int:
         "model": args.model or "default", "judge_model": args.judge_model or "default",
         "judges": args.judges,
         "conditions": conditions, "runs": args.runs,
+        "suite": args.suite,
         "cases": [c["id"] for c in cases],
     }, indent=2) + "\n")
     records, lock = [], threading.Lock()
@@ -531,7 +659,7 @@ def main() -> int:
                 fh.flush()
             cid, cond, run = futures[fut]
             print(f"[{i}/{len(jobs)}] done {cid} {cond} run {run}", file=sys.stderr)
-    summary = summarize(records)
+    summary = summarize(records, {c["id"]: c for c in cases})
     (out_dir / "summary.md").write_text(summary)
     print(summary)
     print(f"Results in {out_dir}", file=sys.stderr)

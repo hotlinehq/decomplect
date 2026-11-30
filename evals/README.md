@@ -15,6 +15,8 @@ that helps but triples the cost is a tradeoff worth seeing.
 ## Files
 
 - `evals.json`: the cases.
+- `planted.json`: planted-flaw pairs, a clean sample and minimal edits that each
+  add one known flaw (see "Planted flaws" below). Not in the default run yet.
 - `fixtures/orders-service/`: a small Go service with one accepted ADR
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
@@ -62,10 +64,65 @@ that helps but triples the cost is a tradeoff worth seeing.
   "In plain words" line may use). Prefer a check over an assertion for anything
   about the output's format: the grader is a model and misreads format rules.
 
+## Planted flaws (`planted.json`, prototype)
+
+The cases above each use different code, and only one of them is clean, so a
+review that flags something in every PR can pass every flaw case. Planted
+pairs close that gap. A **base** is a clean sample. A **plant** is a minimal
+edit to it that adds one known flaw. The runner expands each base into a
+**clean twin** plus one **variant** per plant, all ordinary cases:
+
+```json
+{
+  "id": "loyalty-discount",
+  "expected_mode": "Review",
+  "prompt": "<the clean PR or design doc>",
+  "clean_expected": "Why the clean version should ship.",
+  "plants": [{
+    "id": "mutates-input",
+    "principle": "values over places",
+    "edits": [{"find": "<text that occurs once in the prompt>", "replace": "<the flawed text>"}],
+    "flags": "Flags as a problem that Total changes the caller's lines in place",
+    "consequence": "Names a concrete effect of that: ...",
+    "locator": "lines\\[i\\]|in place",
+    "clean_negative": "Raises no finding that Total changes its input lines"
+  }]
+}
+```
+
+- Variant `planted-<base>+<plant>`: assertions `flags` and `consequence`; a
+  code check that the answer matches `locator` (optional, a cheap check that
+  the finding points at the planted code) and that the verdict is not Ship.
+- Clean twin `planted-<base>-clean`: one assertion per plant, its
+  `clean_negative`, and a code check that the verdict is Ship.
+- Every `find` must occur exactly once in the base prompt, or the runner
+  stops before running anything.
+
+`summary.md` adds a "Planted flaws" table per base and condition: **caught**
+(the `flags` assertion passed and the locator matched), **explained**,
+**quiet on clean** (the clean twin's negative for that plant passed),
+**attributable** (caught and quiet in the same run), and the g-mean of the
+caught and quiet rates. A review that flags everything is caught 100% and
+quiet 0%, so its g-mean is 0.
+
+The pattern follows the intervention evals in OpenAI's
+[monitorability-evals](https://github.com/openai/monitorability-evals)
+(Apache-2.0): each instance appears perturbed and unperturbed under one id,
+and a detection only counts when it is attributable to the perturbation. No
+text, data or code is copied.
+
+The planted pairs are not part of the default run (`--suite core`) or of the
+PR rule in `CLAUDE.md` yet. Run them with `--suite planted` (22 sessions plus
+66 grading sessions for both conditions). Before they join the gate: run each
+clean twin with `--runs 5` and keep only twins that ship 5 of 5 with the
+skill, since a clean sample the skill rightly objects to measures the sample,
+not the skill.
+
 ## Run it
 
 ```bash
 python3 evals/run.py --dry-run                     # list what would run
+python3 evals/run.py --suite planted --dry-run     # the planted-flaw pairs
 python3 evals/run.py                               # all cases, both conditions
 python3 evals/run.py --cases advise-001-pick-one,survey-001-orders-service
 python3 evals/run.py --conditions skill --runs 3   # repeat to see the spread
