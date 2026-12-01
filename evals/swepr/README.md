@@ -10,16 +10,17 @@ the comments the benchmark's annotation marks substantive (its ground truth).
 Some come from review bots (`gemini-code-assist`); the benchmark keeps them, and
 so do we.
 
-The PRs: the ten Go PRs with a diff under 20 KB, plus every PR (any language)
-with a diff under 20 KB whose reviewers left at least one design-level comment.
-45 PRs, 191 reviewer comments, 54 of them design-level.
+The PRs: every PR (any language) with a diff under 20 KB whose reviewers left at
+least one design-level comment. 37 PRs, 175 reviewer comments, 54 of them
+design-level.
 
 ## Design-level and line-level comments
 
 decomplect reviews components, packages and the overall design, not one-line
 nits, and most reviewer comments are nits. So each reviewer comment carries a
-`level`, and the summary reports the design-level catch rate next to the overall
-one:
+`level`, and a review is graded against the design-level comments only. The
+line-level ones stay in the files, so you can see what was left out, but neither
+the judge nor the summary uses them:
 
 - `design`: about how the change is put together beyond one spot: which
   component owns a responsibility, boundaries and coupling, the data model or
@@ -47,10 +48,10 @@ The judge is the benchmark's judge rubric (`eval_harness/judge.py`, v1.0, MIT
 licensed), with one step added in front: the review is prose, so the judge first
 splits it into findings. Each finding is then CONFIRMED (the same issue as a
 reviewer comment), PLAUSIBLE (sound, but no reviewer raised it) or FABRICATED
-(wrong about the code). The summary reports how many reviewer comments were
-caught (all, design-level and line-level), the share of PRs with at least one caught, and the class of each finding.
+(wrong about the code). The summary reports how many design-level comments were
+caught, the share of PRs with at least one caught, and the class of each finding.
 One judge grades each review, as in the benchmark.
 
-What it does not measure: a reviewer's comment is often a nit or a style
-suggestion, and a finding no reviewer raised scores PLAUSIBLE however important it
-is. A low catch rate with few fabricated findings can still be a good review.
+What it does not measure: a finding no reviewer raised scores PLAUSIBLE however
+important it is, and a review that also flags nits matching a line-level comment
+gets them counted as PLAUSIBLE too. A low catch rate with few fabricated findings can still be a good review.

@@ -18,10 +18,9 @@ that helps but triples the cost is a tradeoff worth seeing.
 - `planted/<base>/`: planted-flaw pairs, one folder per clean sample with one
   Markdown file per planted flaw (see "Planted flaws" below). Not in the
   default run yet.
-- `swepr/`: 45 real pull requests from SWE-PRBench with their reviewers'
-  comments as ground truth, each tagged design-level or line-level (see
-  `swepr/README.md`). Not in the default run; `--suite swepr` runs them (90
-  sessions plus 90 grading sessions).
+- `swepr/`: 37 real pull requests from SWE-PRBench, graded against their
+  reviewers' design-level comments (see `swepr/README.md`). Not in the default
+  run; `--suite swepr` runs them (74 sessions plus 74 grading sessions).
 - `fixtures/orders-service/`: a small Go service with one accepted ADR
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
