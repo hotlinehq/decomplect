@@ -18,9 +18,6 @@ that helps but triples the cost is a tradeoff worth seeing.
 - `planted/<base>/`: planted-flaw pairs, one folder per clean sample with one
   Markdown file per planted flaw (see "Planted flaws" below). Not in the
   default run yet.
-- `swepr/`: 37 real pull requests from SWE-PRBench, graded against their
-  reviewers' design-level comments (see `swepr/README.md`). Not in the default
-  run; `--suite swepr` runs them (74 sessions plus 74 grading sessions).
 - `fixtures/orders-service/`: a small Go service with one accepted ADR
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
@@ -177,7 +174,6 @@ not the skill.
 ```bash
 go run ./evals --dry-run                     # list what would run
 go run ./evals --suite planted --dry-run     # the planted-flaw pairs
-go run ./evals --suite swepr --jobs 5        # SWE-PRBench pull requests, both conditions
 go run ./evals --suite planted --show planted-loyalty-discount+io-in-rule   # one case in full
 go run ./evals                               # all cases, both conditions
 go run ./evals --cases advise-001-pick-one,survey-001-orders-service

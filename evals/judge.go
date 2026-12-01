@@ -147,17 +147,6 @@ func truthy(x any) bool {
 	}
 }
 
-// grade grades one answer: against the case's assertions, or for a swepr case
-// against the PR's own review comments; then applies the case's mode signal.
-func grade(env *Env, rec *Record, c Case, prompt, answer string, changed map[string]string) {
-	if c.SWEPR != nil {
-		judgeSWEPR(env, rec, c, answer)
-	} else {
-		judge(env, rec, c, prompt, answer, changed)
-	}
-	applyModeSignal(rec, c)
-}
-
 // judge grades with env.Judges independent grader sessions and takes the majority.
 //
 // One grader sample is noisy: the same answer can pass in one session and fail
