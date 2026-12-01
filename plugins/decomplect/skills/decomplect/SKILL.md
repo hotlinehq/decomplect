@@ -61,6 +61,23 @@ Define terms first, then use them consistently.
 The full principle set, with sources, is in `references/principles.md`. Read it the
 first time you use this skill in a session, and whenever a finding needs a citation.
 
+## Reading the material
+
+Every step costs a turn, and every turn resends the whole conversation, so:
+
+- **Work from what you were given.** A pasted diff, code, design or question with
+  its options is the material. Take at most one quick look (one listing) to see
+  whether the folder holds the code it comes from. If it doesn't, stop looking: no
+  more listings, searches or git commands, and judge from the material. If it
+  does, read only what the material points to and leaves out (the callers of a
+  changed function, an ADR it names). A Survey, ADR check, ADR or RFC is about
+  the folder itself: explore it, in batches.
+- **Read in batches.** Once you know which files or searches you need, issue them
+  together in one step, not one per turn.
+- **Go straight to the reference you need.** Open the named file
+  (`references/modes.md`, `references/adr.md`, ...) and use its section; don't
+  list, grep or search the skill's own folder.
+
 ## Modes
 
 Pick the mode from the request. If unclear, use **Review**. If you are handed a
