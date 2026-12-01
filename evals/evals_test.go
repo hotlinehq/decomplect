@@ -177,7 +177,7 @@ func TestSWEPR(t *testing.T) {
 			t.Errorf("%s: no diff in the prompt", c.ID)
 		}
 	}
-	task := &SWEPRTask{HumanComments: []SWEPRComment{{CommentID: "c_1"}, {CommentID: "c_2"}}}
+	task := &SWEPRTask{HumanComments: []SWEPRComment{{CommentID: "c_1", Level: "design"}, {CommentID: "c_2", Level: "design"}}}
 	raw := `{"findings": [
 	 {"id": "F1", "classification": "CONFIRMED", "matched_human_comment_id": "c_1"},
 	 {"id": "F2", "classification": "confirmed", "matched_human_comment_id": "c_1"},
@@ -185,7 +185,8 @@ func TestSWEPR(t *testing.T) {
 	 {"id": "F4", "classification": "FABRICATED"},
 	 {"id": "F5", "classification": "PLAUSIBLE"}]}`
 	s, ok := parseSWEPR(raw, task)
-	if !ok || s.Confirmed != 2 || s.Plausible != 2 || s.Fabricated != 1 || len(s.Caught) != 1 || s.Human != 2 {
+	if !ok || s.Confirmed != 2 || s.Plausible != 2 || s.Fabricated != 1 || len(s.Caught) != 1 || s.Human != 2 ||
+		s.Design != 2 || s.DesignCaught != 1 {
 		t.Fatalf("got %+v", s)
 	}
 	if _, ok := parseSWEPR(`{"verdict": "fine"}`, task); ok {

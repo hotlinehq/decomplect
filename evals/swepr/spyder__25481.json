@@ -1,0 +1,58 @@
+{
+ "task_id": "spyder__25481",
+ "repo": "spyder-ide/spyder",
+ "pr_url": "https://github.com/spyder-ide/spyder/pull/25481",
+ "title": "PR: Set the `AppUserModelID` to be the same as that used by our menuinst shortcut",
+ "description": "\n<!--- Make sure to read the Contributing Guidelines:                   --->\n<!--- https://github.com/spyder-ide/spyder/blob/master/CONTRIBUTING.md --->\n<!--- and follow PEP 8, PEP 257 and Spyder's code style:               --->\n<!--- https://github.com/spyder-ide/spyder/wiki/Dev:-Coding-Style      --->\n\n## Description of Changes\n\n`set_windows_appusermodelid` now set the AppUserModelID to be the same as that used by our `menuinst` shortcut.\nFor conda-based installations, this is `spyder-ide.Spyder-{major version}`. For all other installations this is `spyder-ide.Spyder-{major version}.{environment name}`.\n\n### Issue(s) Resolved\n\n<!--- List the issue(s) below, in the form \"Fixes #1234\"; one per line --->\n\nFixes #24292\n",
+ "language": "Python",
+ "pr_type": "bug_fix",
+ "difficulty": "Type1_Direct",
+ "diff_patch": "diff --git a/spyder/utils/windows.py b/spyder/utils/windows.py\nindex 3ce9637ee83..18df8ff589f 100644\n--- a/spyder/utils/windows.py\n+++ b/spyder/utils/windows.py\n@@ -6,9 +6,16 @@\n \n \"\"\"Windows-specific utilities\"\"\"\n \n-\n+# Standard library imports\n from ctypes import windll\n+import os.path as osp\n+import sys\n+\n+# Third-party imports\n+from packaging.version import parse\n \n+# Local imports\n+from spyder import __version__\n \n # --- Window control ---\n \n@@ -37,9 +44,18 @@ def is_attached_console_visible():\n     return IsWindowVisible(console_window_handle)\n \n def set_windows_appusermodelid():\n-    \"\"\"Make sure correct icon is used on Windows 7 taskbar\"\"\"\n+    \"\"\"\n+    Make sure the correct icon is used on Windows taskbar by setting the\n+    AppUserModelID identical to that used by our menuinst shortcuts.\n+    \"\"\"\n+    spy_ver = parse(__version__)\n+    env_name = osp.basename(osp.dirname(sys.executable))\n+    app_user_model_id = f\"spyder-ide.Spyder-{spy_ver.major}.{env_name}\"\n+\n     try:\n-        return windll.shell32.SetCurrentProcessExplicitAppUserModelID(\"spyder.Spyder\")\n+        return windll.shell32.SetCurrentProcessExplicitAppUserModelID(\n+            app_user_model_id\n+        )\n     except AttributeError:\n         return \"SetCurrentProcessExplicitAppUserModelID not found\"\n \n",
+ "human_comments": [
+  {
+   "comment_id": "c_1",
+   "reviewer": "ccordoba12",
+   "file": "spyder/utils/windows.py",
+   "line": null,
+   "body": "```suggestion\r\n    Make sure the correct icon is used on Windows taskbar by setting the\r\n    AppUserModelID identical to that used by our menuinst shortcuts.\r\n```\r\n\r\nImprove text a bit.",
+   "level": "line",
+   "level_why": "Docstring wording improvement."
+  },
+  {
+   "comment_id": "c_2",
+   "reviewer": "ccordoba12",
+   "file": "spyder/utils/windows.py",
+   "line": null,
+   "body": "```suggestion\r\n```\r\n\r\n`packaging` is not in the standard library so we need to create a new section for it (see below).",
+   "level": "line",
+   "level_why": "Import section grouping/style fix."
+  },
+  {
+   "comment_id": "c_3",
+   "reviewer": "ccordoba12",
+   "file": "spyder/utils/windows.py",
+   "line": 12,
+   "body": "```suggestion\r\nimport sys\r\n\r\n# Third-party imports\r\nfrom packaging.version import parse\r\n```",
+   "level": "line",
+   "level_why": "Import ordering and section header formatting."
+  },
+  {
+   "comment_id": "c_4",
+   "reviewer": "dalthviz",
+   "file": "spyder/utils/windows.py",
+   "line": null,
+   "body": "Gave a check to this by patching an installer installation and also a conda env installation and seems like in both cases the id needs the env name (in the case of the installer it is `spyder-runtime`) so I think this should be something like:\r\n\r\n```suggestion\r\n    spy_ver = parse(__version__)\r\n    env_name = osp.basename(osp.dirname(sys.executable))\r\n    app_user_model_id = f\"spyder-ide.Spyder-{spy_ver.major}.{env_name}\"\r\n```",
+   "level": "design",
+   "level_why": "Changes how the ID is derived for all installation types, based on checking how the installer and conda env behave, so it affects the contract with the menuinst shortcut."
+  },
+  {
+   "comment_id": "c_5",
+   "reviewer": "mrclary",
+   "file": "spyder/utils/windows.py",
+   "line": null,
+   "body": "```suggestion\n```\nConsequence of @dalthviz's suggestion, this function does not need to be imported.",
+   "level": "line",
+   "level_why": "Removes an unused import as a consequence of another change."
+  }
+ ]
+}

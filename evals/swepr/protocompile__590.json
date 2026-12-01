@@ -14,21 +14,27 @@
    "reviewer": "mcy",
    "file": "experimental/incremental/task.go",
    "line": null,
-   "body": "panic'ed -> panicked"
+   "body": "panic'ed -> panicked",
+   "level": "line",
+   "level_why": "Typo fix: 'panic'ed' should be 'panicked' in a comment."
   },
   {
    "comment_id": "c_2",
    "reviewer": "mcy",
    "file": "experimental/incremental/task.go",
    "line": 545,
-   "body": "Doesn't it make more sense to put the nil check here...?"
+   "body": "Doesn't it make more sense to put the nil check here...?",
+   "level": "line",
+   "level_why": "Suggests moving a nil check to a specific line in waitUntilDone."
   },
   {
    "comment_id": "c_3",
    "reviewer": "mcy",
    "file": "experimental/incremental/task.go",
    "line": 448,
-   "body": "No nil check here?"
+   "body": "No nil check here?",
+   "level": "line",
+   "level_why": "Asks whether a nil check is missing at one specific call site."
   }
  ]
 }

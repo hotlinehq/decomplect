@@ -14,21 +14,27 @@
    "reviewer": "mcy",
    "file": "internal/toposort/toposort.go",
    "line": null,
-   "body": "Need a comment explaining what this bool means. Though note that converting into a `bool` doesn't actually do anything, because internally every `bool` is one byte wide. Maps don't do binpacking, to my knowledge."
+   "body": "Need a comment explaining what this bool means. Though note that converting into a `bool` doesn't actually do anything, because internally every `bool` is one byte wide. Maps don't do binpacking, to my knowledge.",
+   "level": "line",
+   "level_why": "Asks for a comment on one field's meaning and notes a bool vs byte memory point about a single declaration."
   },
   {
    "comment_id": "c_2",
    "reviewer": "mcy",
    "file": "internal/toposort/toposort.go",
    "line": null,
-   "body": "You should include a comment explaining what this does.\r\n\r\nThat said, I think it might be clearer to just `clear(s.stack); s.state = s.state[:0]` on the way out."
+   "body": "You should include a comment explaining what this does.\r\n\r\nThat said, I think it might be clearer to just `clear(s.stack); s.state = s.state[:0]` on the way out.",
+   "level": "line",
+   "level_why": "Requests a comment on a local line and suggests a small replacement for clearing the stack on exit."
   },
   {
    "comment_id": "c_3",
    "reviewer": "mcy",
    "file": "internal/toposort/toposort.go",
    "line": 101,
-   "body": "Does this change have a behavior difference? I'd drop it, because it makes the diff confusing."
+   "body": "Does this change have a behavior difference? I'd drop it, because it makes the diff confusing.",
+   "level": "line",
+   "level_why": "Asks whether a small local restructuring changes behavior and suggests dropping it to keep the diff clear."
   }
  ]
 }

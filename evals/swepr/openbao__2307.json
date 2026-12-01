@@ -14,7 +14,9 @@
    "reviewer": "satoqz",
    "file": ".copywrite.hcl",
    "line": null,
-   "body": "Not related to enterprise licensing but references mostly enterprise paths in the ignores. I also don't think we use this tool, but if we wanted to could trivially add this file back."
+   "body": "Not related to enterprise licensing but references mostly enterprise paths in the ignores. I also don't think we use this tool, but if we wanted to could trivially add this file back.",
+   "level": "line",
+   "level_why": "Remark about one config file's ignore entries and whether to keep or restore it, a local cleanup note with no design point."
   }
  ]
 }

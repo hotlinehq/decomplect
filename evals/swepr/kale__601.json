@@ -1,0 +1,31 @@
+{
+ "task_id": "kale__601",
+ "repo": "kubeflow/kale",
+ "pr_url": "https://github.com/kubeflow/kale/pull/601",
+ "title": "Add download button for compiled pipeline file",
+ "description": "\n\n- Added a \"Download\" button with icon next to the \"Done\" status after compilation, allowing users to download the compiled .kale.py file directly from the progress panel\n\n",
+ "language": "Python",
+ "pr_type": "feature",
+ "difficulty": "Type3_Latent_Candidate",
+ "diff_patch": "diff --git a/backend/kale/rpc/nb.py b/backend/kale/rpc/nb.py\nindex 0bede11ed..670cf83d1 100644\n--- a/backend/kale/rpc/nb.py\n+++ b/backend/kale/rpc/nb.py\n@@ -116,9 +116,13 @@ def compile_notebook(request, source_notebook_path, notebook_metadata_overrides=\n \n         package_path = kfputils.compile_pipeline(script_path, pipeline.config.pipeline_name)\n \n+        with open(script_path) as f:\n+            script_content = f.read()\n+\n         return {\n             \"pipeline_package_path\": os.path.relpath(package_path),\n             \"pipeline_metadata\": pipeline.config.to_dict(),\n+            \"script_content\": script_content,\n         }\n     except ValueError as e:\n         msg = str(e)\ndiff --git a/labextension/src/lib/Commands.ts b/labextension/src/lib/Commands.ts\nindex 30c7f5ba0..182a9606d 100644\n--- a/labextension/src/lib/Commands.ts\n+++ b/labextension/src/lib/Commands.ts\n@@ -285,6 +285,7 @@ export default class Commands {\n           'pipeline.yaml',\n           'kale.py',\n         ),\n+        compiledContent: compileNotebook.script_content,\n       });\n     }\n     return compileNotebook;\ndiff --git a/labextension/src/widgets/deploys-progress/DeployProgress.tsx b/labextension/src/widgets/deploys-progress/DeployProgress.tsx\nindex e9948fa85..b541d996f 100644\n--- a/labextension/src/widgets/deploys-progress/DeployProgress.tsx\n+++ b/labextension/src/widgets/deploys-progress/DeployProgress.tsx\n@@ -21,6 +21,7 @@ import UnknownIcon from '@mui/icons-material/Help';\n import PendingIcon from '@mui/icons-material/Schedule';\n import SkippedIcon from '@mui/icons-material/SkipNext';\n import SuccessIcon from '@mui/icons-material/CheckCircle';\n+import GetAppIcon from '@mui/icons-material/GetApp';\n \n import StatusRunning from '../../icons/statusRunning';\n import TerminatedIcon from '../../icons/statusTerminated';\n@@ -166,6 +167,22 @@ export const DeployProgress: React.FunctionComponent<\n     }\n   };\n \n+  const handleDownloadClick = () => {\n+    if (props.compiledPath && props.compiledContent) {\n+      const fileName =\n+        props.compiledPath.split('/').pop() || 'pipeline.kale.py';\n+      const blob = new Blob([props.compiledContent], { type: 'text/plain' });\n+      const url = URL.createObjectURL(blob);\n+      const a = document.createElement('a');\n+      a.href = url;\n+      a.download = fileName;\n+      document.body.appendChild(a);\n+      a.click();\n+      document.body.removeChild(a);\n+      URL.revokeObjectURL(url);\n+    }\n+  };\n+\n   // Handle close click safely\n   const handleCloseClick = () => {\n     if (props.onRemove) {\n@@ -215,6 +232,11 @@ export const DeployProgress: React.FunctionComponent<\n             style={{ color: DeployUtils.color.success, height: 18, width: 18 }}\n           />\n         </a>\n+        <GetAppIcon\n+          style={{ height: 18, width: 18, cursor: 'pointer', marginLeft: 4 }}\n+          titleAccess=\"Download compiled file\"\n+          onClick={handleDownloadClick}\n+        />\n       </React.Fragment>\n     );\n   } else if (props.compiledPath === 'error') {\ndiff --git a/labextension/src/widgets/deploys-progress/DeploysProgress.tsx b/labextension/src/widgets/deploys-progress/DeploysProgress.tsx\nindex e5542d834..447d80156 100644\n--- a/labextension/src/widgets/deploys-progress/DeploysProgress.tsx\n+++ b/labextension/src/widgets/deploys-progress/DeploysProgress.tsx\n@@ -36,6 +36,7 @@ export type DeployProgressState = {\n   // snapshotWarnings?: any;\n   showCompileProgress?: boolean;\n   compiledPath?: string;\n+  compiledContent?: string;\n   compileWarnings?: string[];\n   showUploadProgress?: boolean;\n   pipeline?: boolean | UploadPipelineResp;\n@@ -82,6 +83,7 @@ export const DeploysProgress: React.FunctionComponent<\n             // snapshotWarnings={dpState.snapshotWarnings}\n             showCompileProgress={dpState.showCompileProgress}\n             compiledPath={dpState.compiledPath}\n+            compiledContent={dpState.compiledContent}\n             compileWarnings={dpState.compileWarnings}\n             showUploadProgress={dpState.showUploadProgress}\n             pipeline={dpState.pipeline}\n",
+ "human_comments": [
+  {
+   "comment_id": "c_1",
+   "reviewer": "jesuino",
+   "file": "labextension/src/widgets/deploys-progress/DeployProgress.tsx",
+   "line": null,
+   "body": "I would remove the text and leave only the icon",
+   "level": "line",
+   "level_why": "A UI wording/style preference to show only the icon instead of text on one button."
+  },
+  {
+   "comment_id": "c_2",
+   "reviewer": "jesuino",
+   "file": "Makefile",
+   "line": null,
+   "body": "Will this be required in production to have this working? Notice that some users may want to keep files hidden, hence we must make sure that we document that this feature only works with this flag.",
+   "level": "design",
+   "level_why": "Questions whether the feature depends on a server-level config (allow_hidden) in production, affecting how the feature works across deployments and needing documentation of that contract."
+  }
+ ]
+}

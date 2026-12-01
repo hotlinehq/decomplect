@@ -14,28 +14,36 @@
    "reviewer": "doriable",
    "file": "experimental/ir/zero_test.go",
    "line": 66,
-   "body": "Wasn't sure if it's entirely necessary to enforce `id.Node`s in this way.\nSimilarly, I'm not sure if it is necessary to enforce `zeroable` either, since `*ir.File` for example would not conform."
+   "body": "Wasn't sure if it's entirely necessary to enforce `id.Node`s in this way.\nSimilarly, I'm not sure if it is necessary to enforce `zeroable` either, since `*ir.File` for example would not conform.",
+   "level": "line",
+   "level_why": "Questions whether a test helper interface constraint is needed; local to the test file's helper."
   },
   {
    "comment_id": "c_2",
    "reviewer": "doriable",
    "file": "experimental/ir/zero_test.go",
    "line": 33,
-   "body": "Related to the question below, this currently doesn't test `ir.Ref[T]` for `*ir.File` and `ir.Import`. If we don't need to enforce the `IsZero` interface, and these are valid values for `ir.Ref`, then I can simplify this."
+   "body": "Related to the question below, this currently doesn't test `ir.Ref[T]` for `*ir.File` and `ir.Import`. If we don't need to enforce the `IsZero` interface, and these are valid values for `ir.Ref`, then I can simplify this.",
+   "level": "line",
+   "level_why": "Concerns test coverage of specific types in one test function, a tweak to test cases."
   },
   {
    "comment_id": "c_3",
    "reviewer": "doriable",
    "file": "experimental/ir/ir_value.go",
    "line": 580,
-   "body": "Want to make sure this behaviour is reasonable."
+   "body": "Want to make sure this behaviour is reasonable.",
+   "level": "design",
+   "level_why": "Asks whether returning -1 for a zero Element is a reasonable API contract that callers rely on."
   },
   {
    "comment_id": "c_4",
    "reviewer": "mcy",
    "file": "experimental/ast/zero_test.go",
    "line": null,
-   "body": "no this is tight, this is to print #0, #1, etc :P"
+   "body": "no this is tight, this is to print #0, #1, etc :P",
+   "level": "line",
+   "level_why": "Rebuts a format verb change in a single message string; purely local formatting."
   }
  ]
 }

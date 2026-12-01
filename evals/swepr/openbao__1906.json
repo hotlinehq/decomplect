@@ -14,7 +14,9 @@
    "reviewer": "cipherboy",
    "file": "changelog/1906.txt",
    "line": null,
-   "body": "```suggestion\ncore/leases: lease lookup will now include `path`, `namespace_path` and `revoke_error`\n```"
+   "body": "```suggestion\ncore/leases: lease lookup will now include `path`, `namespace_path` and `revoke_error`\n```",
+   "level": "line",
+   "level_why": "Changelog wording tweak adding a 'core/leases:' prefix to a single line."
   }
  ]
 }

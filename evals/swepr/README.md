@@ -7,9 +7,36 @@ the review comments its own reviewers left. Run them with `go run ./evals --suit
 Each file is one PR from the benchmark's `eval_100` subset, trimmed to what the
 runner uses: the repository, title, description, diff and, as `human_comments`,
 the comments the benchmark's annotation marks substantive (its ground truth).
-These are the ten Go PRs in `eval_100` with a diff under 20 KB. Some ground-truth
-comments come from review bots (`gemini-code-assist`); the benchmark keeps them,
-and so do we.
+Some come from review bots (`gemini-code-assist`); the benchmark keeps them, and
+so do we.
+
+The PRs: the ten Go PRs with a diff under 20 KB, plus every PR (any language)
+with a diff under 20 KB whose reviewers left at least one design-level comment.
+45 PRs, 191 reviewer comments, 54 of them design-level.
+
+## Design-level and line-level comments
+
+decomplect reviews components, packages and the overall design, not one-line
+nits, and most reviewer comments are nits. So each reviewer comment carries a
+`level`, and the summary reports the design-level catch rate next to the overall
+one:
+
+- `design`: about how the change is put together beyond one spot: which
+  component owns a responsibility, boundaries and coupling, the data model or
+  state over time, an API, schema or contract others rely on, the overall
+  approach, or behaviour that spans several parts.
+- `line`: about one local spot: a bug in a few lines, a redundant branch,
+  naming, message or changelog wording, a suggested one-line replacement, a test
+  tweak, a request to revert an unrelated hunk.
+
+The levels were tagged once, before any review was graded, by one
+`claude-sonnet-5-5` session per PR with the prompt in `levels-prompt.txt` (the PR's
+title, description, changed files and each comment with its diff hunk; "if
+unsure, choose line"). Its one-sentence reason is kept as `level_why`. Across all
+100 `eval_100` PRs it tagged 78 of 355 comments design-level. A spot check of 16
+random tags found them sensible; a few are borderline (a constructor-support
+request tagged design, for one). Retag by hand where you disagree; the runner only
+reads `level`.
 
 The session gets the diff in the prompt and no repository, like the benchmark's
 diff-only context (config A). Our prompt is the plain "Review this PR before I
@@ -21,7 +48,7 @@ licensed), with one step added in front: the review is prose, so the judge first
 splits it into findings. Each finding is then CONFIRMED (the same issue as a
 reviewer comment), PLAUSIBLE (sound, but no reviewer raised it) or FABRICATED
 (wrong about the code). The summary reports how many reviewer comments were
-caught, the share of PRs with at least one caught, and the class of each finding.
+caught (all, design-level and line-level), the share of PRs with at least one caught, and the class of each finding.
 One judge grades each review, as in the benchmark.
 
 What it does not measure: a reviewer's comment is often a nit or a style

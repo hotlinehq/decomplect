@@ -14,14 +14,18 @@
    "reviewer": "gemini-code-assist",
    "file": "src/cmd-build",
    "line": 156,
-   "body": "![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)\n\nFor efficiency, you can use a single `jq` command to extract all the required values from the manifest file. This avoids spawning multiple `jq` processes for the same file. Using `jq`'s `@sh` format specifier ensures that the values are correctly shell-escaped, making the `eval` safe.\n\n```\neval \"$(jq -r '\"name=\" + (.metadata.name // .rojig.name | @sh), \"summary=\" + (.metadata.summary // .rojig.summary | @sh), \"ref=\" + (.ref // \"\" | @sh)' < \"${flattened_manifest}\")\"\n```"
+   "body": "![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)\n\nFor efficiency, you can use a single `jq` command to extract all the required values from the manifest file. This avoids spawning multiple `jq` processes for the same file. Using `jq`'s `@sh` format specifier ensures that the values are correctly shell-escaped, making the `eval` safe.\n\n```\neval \"$(jq -r '\"name=\" + (.metadata.name // .rojig.name | @sh), \"summary=\" + (.metadata.summary // .rojig.summary | @sh), \"ref=\" + (.ref // \"\" | @sh)' < \"${flattened_manifest}\")\"\n```",
+   "level": "line",
+   "level_why": "Suggests merging three jq calls into one with @sh in a single spot; a local efficiency tweak."
   },
   {
    "comment_id": "c_2",
    "reviewer": "travier",
    "file": "src/cmd-build",
    "line": 155,
-   "body": "I think we've completed the move to metadata in RHCOS & FCOS so we could simplify that."
+   "body": "I think we've completed the move to metadata in RHCOS & FCOS so we could simplify that.",
+   "level": "line",
+   "level_why": "Suggests simplifying two lines by dropping the rojig fallback, a local cleanup."
   }
  ]
 }

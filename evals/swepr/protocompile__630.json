@@ -14,7 +14,9 @@
    "reviewer": "mcy",
    "file": "experimental/source/file.go",
    "line": null,
-   "body": "Column is always positive, so this branch is redundant. Replace with `offset += column`."
+   "body": "Column is always positive, so this branch is redundant. Replace with `offset += column`.",
+   "level": "line",
+   "level_why": "Suggests removing a redundant conditional and simplifying a single statement to `offset += column`."
   }
  ]
 }

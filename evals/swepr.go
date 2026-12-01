@@ -22,6 +22,10 @@ type SWEPRComment struct {
 	File      string `json:"file"`
 	Line      *int   `json:"line"`
 	Body      string `json:"body"`
+	// Level is "design" (components, boundaries, data model, contracts, the
+	// approach) or "line" (one local spot), tagged once; see swepr/README.md.
+	Level    string `json:"level"`
+	LevelWhy string `json:"level_why,omitempty"`
 }
 
 // SWEPRTask is one file in evals/swepr/.
@@ -55,6 +59,9 @@ type SWEPRScore struct {
 	Confirmed  int            `json:"confirmed"`
 	Plausible  int            `json:"plausible"`
 	Fabricated int            `json:"fabricated"`
+	// Design and DesignCaught count only the design-level reviewer comments.
+	Design       int `json:"design_comments"`
+	DesignCaught int `json:"design_caught"`
 }
 
 const sweprPrompt = `Review this PR before I merge it.
@@ -100,6 +107,11 @@ func loadSWEPR(dir string) ([]Case, error) {
 		}
 		if t.TaskID == "" || t.DiffPatch == "" || len(t.HumanComments) == 0 {
 			return nil, fmt.Errorf("%s: needs task_id, diff_patch and human_comments", p)
+		}
+		for _, c := range t.HumanComments {
+			if c.Level != "design" && c.Level != "line" {
+				return nil, fmt.Errorf("%s: comment %s needs level design or line", p, c.CommentID)
+			}
 		}
 		desc := strings.TrimSpace(t.Description)
 		if desc == "" {
@@ -240,6 +252,14 @@ func parseSWEPR(raw string, t *SWEPRTask) (*SWEPRScore, bool) {
 		s.Findings = append(s.Findings, f)
 	}
 	sort.Strings(s.Caught)
+	for _, c := range t.HumanComments {
+		if c.Level == "design" {
+			s.Design++
+			if caught[c.CommentID] {
+				s.DesignCaught++
+			}
+		}
+	}
 	return s, true
 }
 
@@ -306,6 +326,7 @@ func sweprTable(records []Record) []string {
 	}
 	type agg struct {
 		reviews, graded, human, caught, covered, findings, conf, plaus, fab int
+		design, designCaught, designPRs, designCovered                      int
 		recall                                                              float64
 	}
 	by := map[string]*agg{"baseline": {}, "skill": {}}
@@ -330,6 +351,14 @@ func sweprTable(records []Record) []string {
 		a.conf += s.Confirmed
 		a.plaus += s.Plausible
 		a.fab += s.Fabricated
+		a.design += s.Design
+		a.designCaught += s.DesignCaught
+		if s.Design > 0 {
+			a.designPRs++
+			if s.DesignCaught > 0 {
+				a.designCovered++
+			}
+		}
 	}
 	mean := func(a *agg) string {
 		if a.graded == 0 {
@@ -347,18 +376,25 @@ func sweprTable(records []Record) []string {
 	lines := []string{"", "## SWE-PRBench", "",
 		"Reviews graded against each PR's own review comments with the benchmark's judge rubric. " +
 			"Detection is the share of reviewer comments a review raised; coverage is the share of PRs " +
-			"where it raised at least one. Plausible findings are sound but no reviewer raised them.", "",
+			"where it raised at least one. Design-level comments are about components, boundaries, the data model, " +
+			"contracts or the approach; line-level ones about one local spot. Plausible findings are sound but " +
+			"no reviewer raised them.", "",
 		"| Measure | baseline | skill |", "|---|---:|---:|",
 		fmt.Sprintf("| Reviews graded | %d/%d | %d/%d |", b.graded, b.reviews, s.graded, s.reviews),
 		fmt.Sprintf("| Reviewer comments caught | %s | %s |", pct(b.caught, b.human), pct(s.caught, s.human)),
 		fmt.Sprintf("| Detection, mean per PR | %s | %s |", mean(b), mean(s)),
 		fmt.Sprintf("| PRs with at least one caught | %s | %s |", pct(b.covered, b.graded), pct(s.covered, s.graded)),
+		fmt.Sprintf("| Design-level comments caught | %s | %s |", pct(b.designCaught, b.design), pct(s.designCaught, s.design)),
+		fmt.Sprintf("| Line-level comments caught | %s | %s |", pct(b.caught-b.designCaught, b.human-b.design),
+			pct(s.caught-s.designCaught, s.human-s.design)),
+		fmt.Sprintf("| PRs with a design-level comment caught | %s | %s |", pct(b.designCovered, b.designPRs),
+			pct(s.designCovered, s.designPRs)),
 		fmt.Sprintf("| Findings per review | %s | %s |", perReview(b.findings, b), perReview(s.findings, s)),
 		fmt.Sprintf("| Confirmed findings | %s | %s |", pct(b.conf, b.findings), pct(s.conf, s.findings)),
 		fmt.Sprintf("| Plausible findings | %s | %s |", pct(b.plaus, b.findings), pct(s.plaus, s.findings)),
 		fmt.Sprintf("| Fabricated findings | %s | %s |", pct(b.fab, b.findings), pct(s.fab, s.findings)),
-		"", "| PR | Condition | Run | Caught | Findings | Confirmed | Plausible | Fabricated |",
-		"|---|---|---:|---:|---:|---:|---:|---:|"}
+		"", "| PR | Condition | Run | Caught | Design caught | Findings | Confirmed | Plausible | Fabricated |",
+		"|---|---|---:|---:|---:|---:|---:|---:|---:|"}
 	sort.SliceStable(rs, func(i, j int) bool {
 		if rs[i].Case != rs[j].Case {
 			return rs[i].Case < rs[j].Case
@@ -370,14 +406,14 @@ func sweprTable(records []Record) []string {
 	})
 	for _, r := range rs {
 		if r.SWEPR == nil {
-			lines = append(lines, fmt.Sprintf("| %s | %s | %d | not graded | | | | |",
+			lines = append(lines, fmt.Sprintf("| %s | %s | %d | not graded | | | | | |",
 				strings.TrimPrefix(r.Case, "swepr-"), r.Condition, r.Run))
 			continue
 		}
 		x := r.SWEPR
-		lines = append(lines, fmt.Sprintf("| %s | %s | %d | %d/%d | %d | %d | %d | %d |",
+		lines = append(lines, fmt.Sprintf("| %s | %s | %d | %d/%d | %d/%d | %d | %d | %d | %d |",
 			strings.TrimPrefix(r.Case, "swepr-"), r.Condition, r.Run, len(x.Caught), x.Human,
-			len(x.Findings), x.Confirmed, x.Plausible, x.Fabricated))
+			x.DesignCaught, x.Design, len(x.Findings), x.Confirmed, x.Plausible, x.Fabricated))
 	}
 	return lines
 }

@@ -14,14 +14,18 @@
    "reviewer": "gemini-code-assist",
    "file": "build.sh",
    "line": 209,
-   "body": "![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)\n\nSince only one patch file is being applied now, you can simplify this by using input redirection instead of `cat` and a pipe. This is more efficient as it avoids spawning an extra `cat` process.\n\n```suggestion\n    patch -d /usr/lib/osbuild -p1 < /usr/lib/coreos-assembler/0002-stages-extend-to-find-EFI-under-usr-lib-efi.patch\n```"
+   "body": "![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)\n\nSince only one patch file is being applied now, you can simplify this by using input redirection instead of `cat` and a pipe. This is more efficient as it avoids spawning an extra `cat` process.\n\n```suggestion\n    patch -d /usr/lib/osbuild -p1 < /usr/lib/coreos-assembler/0002-stages-extend-to-find-EFI-under-usr-lib-efi.patch\n```",
+   "level": "line",
+   "level_why": "Suggests replacing a cat-and-pipe with input redirection in a single shell command, a local simplification."
   },
   {
    "comment_id": "c_2",
    "reviewer": "aaradhak",
    "file": "build.sh",
    "line": 205,
-   "body": "do we need to remove the comment about the patch here?"
+   "body": "do we need to remove the comment about the patch here?",
+   "level": "line",
+   "level_why": "Asks about removing a single comment line in one spot of the script."
   }
  ]
 }

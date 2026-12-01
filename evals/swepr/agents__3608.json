@@ -1,0 +1,31 @@
+{
+ "task_id": "agents__3608",
+ "repo": "livekit/agents",
+ "pr_url": "https://github.com/livekit/agents/pull/3608",
+ "title": "fix(deepgram): send CloseStream message before closing TTS WebSocket",
+ "description": "Fixes an issue where the Deepgram TTS plugin was not sending the CloseStream control message before closing WebSocket connections, which could result in audio truncation or incomplete processing.\n\n## Changes:\n- Added _CLOSE_MSG constant to SynthesizeStream class\n- Updated _close_ws method to send CloseStream message before closing\n- Added error handling and brief wait for final messages from Deepgram\n\nThis aligns the TTS implementation with:\n1. Deepgram's current API requirements for graceful stream closure\n2. The existing STT implementation which already correctly sends CloseStream\n\n## Background:\nDeepgram updated their real-time API to require a JSON control message {\"type\": \"CloseStream\"} instead of just closing the connection, to ensure all remaining audio is processed and all transcripts/audio are returned before the connection terminates.\n\n## Deepgram SDK Reference\n\n- [Listen V1 Control Message](https://github.com/deepgram/deepgram-python-sdk/blob/main/src/deepgram/extensions/types/sockets/listen_v1_control_message.py#L15)  \n- [Speak V1 Socket Client](https://github.com/deepgram/deepgram-python-sdk/blob/main/src/deepgram/speak/v1/socket_client.py)\n\n",
+ "language": "Python",
+ "pr_type": "bug_fix",
+ "difficulty": "Type2_Contextual",
+ "diff_patch": "diff --git a/livekit-plugins/livekit-plugins-deepgram/livekit/plugins/deepgram/tts.py b/livekit-plugins/livekit-plugins-deepgram/livekit/plugins/deepgram/tts.py\nindex 23b8fff9c6..b280920f80 100644\n--- a/livekit-plugins/livekit-plugins-deepgram/livekit/plugins/deepgram/tts.py\n+++ b/livekit-plugins/livekit-plugins-deepgram/livekit/plugins/deepgram/tts.py\n@@ -125,7 +125,22 @@ async def _connect_ws(self, timeout: float) -> aiohttp.ClientWebSocketResponse:\n         )\n \n     async def _close_ws(self, ws: aiohttp.ClientWebSocketResponse) -> None:\n-        await ws.close()\n+        try:\n+            # Send Flush and Close messages to ensure Deepgram processes all remaining audio\n+            # and properly terminates the session, preventing lingering TTS sessions\n+            await ws.send_str(SynthesizeStream._FLUSH_MSG)\n+            await ws.send_str(SynthesizeStream._CLOSE_MSG)\n+\n+            # Wait for server acknowledgment to prevent race conditions and ensure\n+            # proper cleanup, avoiding 429 Too Many Requests errors from lingering sessions\n+            try:\n+                await asyncio.wait_for(ws.receive(), timeout=1.0)\n+            except asyncio.TimeoutError:\n+                pass\n+        except Exception as e:\n+            logger.warning(f\"Error during WebSocket close sequence: {e}\")\n+        finally:\n+            await ws.close()\n \n     def _ensure_session(self) -> aiohttp.ClientSession:\n         if not self._session:\n@@ -220,6 +235,9 @@ async def _run(self, output_emitter: tts.AudioEmitter) -> None:\n \n \n class SynthesizeStream(tts.SynthesizeStream):\n+    _FLUSH_MSG: str = json.dumps({\"type\": \"Flush\"})\n+    _CLOSE_MSG: str = json.dumps({\"type\": \"Close\"})\n+\n     def __init__(self, *, tts: TTS, conn_options: APIConnectOptions):\n         super().__init__(tts=tts, conn_options=conn_options)\n         self._tts: TTS = tts\n",
+ "human_comments": [
+  {
+   "comment_id": "c_1",
+   "reviewer": "davidzhao",
+   "file": "livekit-plugins/livekit-plugins-deepgram/livekit/plugins/deepgram/tts.py",
+   "line": null,
+   "body": "is this necessary? the fixed constant here is a bit worrisome. if DG is expected to send an update, latency/processing delays could still make this an unreliable measure.",
+   "level": "line",
+   "level_why": "Questions the fixed 0.1s sleep in a single spot of _close_ws as an unreliable wait."
+  },
+  {
+   "comment_id": "c_2",
+   "reviewer": "jeniya-tabassum",
+   "file": "livekit-plugins/livekit-plugins-deepgram/livekit/plugins/deepgram/tts.py",
+   "line": 240,
+   "body": "Few Suggestions:\r\n\r\n1) Correct control message (TTS):\r\n`await ws.send_str(json.dumps({\"type\": \"Close\"}))  # not \"CloseStream\"`\r\n\r\n2) Flush before close (if any text was streamed):\r\n```\r\nawait ws.send_str(json.dumps({\"type\": \"Flush\"}))\r\nawait ws.send_str(json.dumps({\"type\": \"Close\"}))\r\n```\r\n\r\n3) Avoid fixed sleep; wait briefly for server ack:\r\n```\r\ntry:\r\n    msg = await asyncio.wait_for(ws.receive(), timeout=1.0)\r\nexcept asyncio.TimeoutError:\r\n    pass\r\n```\r\n\r\n4) Drain one message, then close (prevents race conditions):\r\n```\r\ntry:\r\n    msg = await asyncio.wait_for(ws.receive(), timeout=1.0)\r\n    # optional: print(msg.type, msg.data)\r\nexcept asyncio.TimeoutError:\r\n    pass\r\nfinally:\r\n    await ws.close()\r\n```\r\n\r\nThese set of  tweaks should eliminate lingering TTS sessions and prevent projects from hitting concurrency caps (429 Too Many Requests).\r\n\r\nAlso, here is  a minimal example using the Deepgram Python SDK that demonstrates the proper “Flush + Close” sequence for TTS: https://github.com/deepgram/deepgram-python-sdk/blob/main/examples/speak/v1/connect/async.py",
+   "level": "design",
+   "level_why": "Questions the control-message protocol with Deepgram (Close vs CloseStream, Flush before close, ack-based draining) and its effect on session lifecycle and concurrency limits."
+  }
+ ]
+}
