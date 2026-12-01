@@ -15,6 +15,7 @@ Standard library only. Usage:
     python3 evals/run.py --conditions skill --runs 3
     python3 evals/run.py --dry-run               # show what would run
     python3 evals/run.py --suite planted --dry-run   # the planted-flaw pairs
+    python3 evals/run.py --suite planted --show planted-loyalty-discount+io-in-rule
 
 Results go to evals/results/<timestamp>-<commit>/: meta.json (commit, model,
 conditions, runs), results.jsonl with one record per run, and summary.md.
@@ -357,10 +358,88 @@ def flaky_table(records: list[dict]) -> list[str]:
 
 
 SHIP = r"^\W*Verdict:\W*Ship\b"
+PLANTED = HERE / "planted"
+
+
+def md_sections(text: str) -> dict:
+    """Split Markdown on `## ` headings that sit outside ```` fences.
+
+    The preamble before the first heading is under the key None.
+    """
+    sections, name, buf, fence = {}, None, [], None
+    for line in text.splitlines():
+        m = re.match(r"^(`{4,})", line)
+        if m and fence is None:
+            fence = m.group(1)
+        elif m and line.strip() == fence:
+            fence = None
+        elif fence is None and line.startswith("## "):
+            sections[name] = "\n".join(buf).strip()
+            name, buf = line[3:].strip(), []
+            continue
+        buf.append(line)
+    sections[name] = "\n".join(buf).strip()
+    return sections
+
+
+def md_blocks(text: str) -> list[str]:
+    """The contents of the ```` fenced blocks in `text`, in order, exactly as written."""
+    return [m[1] for m in re.findall(r"^(`{4,})[^\n]*\n(.*?)\n?^\1[ \t]*$", text, re.M | re.S)]
+
+
+def md_meta(text: str) -> dict:
+    """`- **Key:** value` lines; a value wrapped in backticks is unwrapped."""
+    meta = {}
+    for key, value in re.findall(r"^- \*\*(.+?):\*\* (.+)$", text, re.M):
+        value = value.strip()
+        meta[key.strip().lower()] = value[1:-1] if value.startswith("`") and value.endswith("`") else value
+    return meta
+
+
+def load_planted(root: Path = PLANTED) -> dict:
+    """Read evals/planted/<base>/: clean.md is the base, every other .md file is one plant.
+
+    See the "Planted flaws" section of evals/README.md for the layout.
+    """
+    bases = []
+    for folder in sorted(d for d in root.iterdir() if d.is_dir()):
+        clean = md_sections((folder / "clean.md").read_text())
+        meta = md_meta(clean[None])
+        prompt = md_blocks(clean["Prompt"])
+        if len(prompt) != 1:
+            raise ValueError(f"{folder.name}/clean.md: the Prompt section needs one ```` block")
+        plants = []
+        for f in sorted(folder.glob("*.md")):
+            if f.name == "clean.md":
+                continue
+            sec = md_sections(f.read_text())
+            pmeta = md_meta(sec[None])
+            edits = []
+            for chunk in re.split(r"(?m)^Replace:\s*$", sec["The edit"])[1:]:
+                blocks = md_blocks(chunk)
+                if not blocks or len(blocks) > 2:
+                    raise ValueError(f"{folder.name}/{f.name}: each Replace: needs one block, "
+                                     "then With: and one block (or 'With nothing')")
+                edits.append({"find": blocks[0], "replace": blocks[1] if len(blocks) == 2 else ""})
+            if not edits:
+                raise ValueError(f"{folder.name}/{f.name}: no Replace: block under The edit")
+            plants.append({
+                "id": f.stem,
+                "principle": pmeta.get("principle"),
+                "locator": pmeta.get("locator"),
+                "edits": edits,
+                "flags": sec["The review must flag"],
+                "consequence": sec["And name the consequence"],
+                "clean_negative": sec["On the clean version, the review must not raise"],
+            })
+        bases.append({"id": folder.name, "expected_mode": meta["mode"],
+                      "mode_signal": meta.get("mode signal"), "prompt": prompt[0],
+                      "clean_expected": clean["Why it should ship"], "plants": plants})
+    return {"bases": bases}
 
 
 def expand_planted(doc: dict) -> list[dict]:
-    """Turn planted.json into ordinary cases: per base, a clean twin and one variant per plant.
+    """Turn the planted bases (see load_planted) into ordinary cases: per base, a clean twin and one variant per plant.
 
     A base is a clean sample. A plant is a minimal edit (find/replace on the
     prompt) that adds one known flaw. The variant must flag that flaw; the clean
@@ -390,6 +469,7 @@ def expand_planted(doc: dict) -> list[dict]:
                     raise ValueError(f"planted {base['id']}+{p['id']}: edit text found {n} times, "
                                      f"needs exactly 1: {e['find'][:60]!r}")
                 prompt = prompt.replace(e["find"], e["replace"])
+            prompt = re.sub(r"\n{3,}", "\n\n", prompt)  # a deletion leaves no gap
             checks = {"answer_not_matches": [SHIP]}
             if p.get("locator"):
                 checks["answer_matches"] = [p["locator"]]
@@ -598,7 +678,9 @@ def main() -> int:
                          "running new sessions, to measure how much the grader varies")
     ap.add_argument("--suite", choices=["core", "planted", "all"], default="core",
                     help="core: evals.json (the default, and what a PR's eval run means); "
-                         "planted: the planted-flaw pairs from planted.json; all: both")
+                         "planted: the planted-flaw pairs in planted/; all: both")
+    ap.add_argument("--show", metavar="CASE_ID",
+                    help="print one case as the session and the grader would see it, and exit")
     args = ap.parse_args()
     args.judge_model = args.judge_model or args.model
 
@@ -606,7 +688,7 @@ def main() -> int:
     if args.suite in ("core", "all"):
         cases += json.loads((HERE / "evals.json").read_text())["evals"]
     if args.suite in ("planted", "all"):
-        cases += expand_planted(json.loads((HERE / "planted.json").read_text()))
+        cases += expand_planted(load_planted())
     if args.cases:
         wanted = set(args.cases.split(","))
         unknown = wanted - {c["id"] for c in cases}
@@ -614,6 +696,14 @@ def main() -> int:
             ap.error(f"unknown case ids: {', '.join(sorted(unknown))}")
         cases = [c for c in cases if c["id"] in wanted]
     conditions = [c.strip() for c in args.conditions.split(",")]
+    if args.show:
+        case = next((c for c in cases if c["id"] == args.show), None)
+        if case is None:
+            ap.error(f"unknown case id: {args.show} (add --suite planted or --suite all?)")
+        print(case["prompt"], "\n\n--- Assertions")
+        print("\n".join(f"{i}. {a}" for i, a in enumerate(case["assertions"], 1)))
+        print("--- Checks\n" + json.dumps(case.get("checks") or {}, indent=1))
+        return 0
     if not set(conditions) <= {"baseline", "skill"}:
         ap.error("--conditions takes baseline, skill or both")
 
