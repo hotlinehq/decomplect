@@ -22,9 +22,13 @@ that helps but triples the cost is a tradeoff worth seeing.
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
   Survey, ADR check, ADR, RFC and Hammock cases.
-- `run.py`: runs the cases with `claude -p`, grades them, and writes
+- `*.go`: the runner (`go run ./evals` from the repository root). It runs the
+  cases with `claude -p`, grades them, and writes
   `results/<timestamp>-<commit>/` with `meta.json`, `results.jsonl` and
-  `summary.md`. Standard library only.
+  `summary.md`. Go 1.24 or later, standard library only. `go test ./evals`
+  checks that every case loads and every pattern compiles, that the newest
+  results folder rebuilds to its own `summary.md`, and runs the whole pipeline
+  against a stand-in `claude` (no real sessions).
 - `results/`: committed past runs, one folder per run, so a new run can be
   compared with the last one.
 
@@ -61,8 +65,11 @@ that helps but triples the cost is a tradeoff worth seeing.
   vote means it can be read two ways.
 - `checks` are run by plain code: on the folder before and after (no new files,
   a new file matching a pattern, a file left unchanged), and on the answer text
-  (`answer_matches`: a regex that must match; `plain_words_avoid`: words no
-  "In plain words" line may use). Prefer a check over an assertion for anything
+  (`answer_matches`: a regex that must match; `answer_not_matches`: one that
+  must not; `empty_sections`: headings whose section may say only "None" or
+  "No questions"; `plain_words_avoid`: words no "In plain words" line may use).
+  Regexes are Go's RE2 syntax, matched with `^` and `$` at each line: no
+  lookahead or backreferences. Prefer a check over an assertion for anything
   about the output's format: the grader is a model and misreads format rules.
 
 ## Planted flaws (`planted/`, prototype)
@@ -127,7 +134,7 @@ With:
 The edit can have several Replace/With pairs, and `With nothing: ...` in place
 of a With block deletes the text. The plant's id is its file name. To see a
 case exactly as the session and the grader get it, use
-`python3 evals/run.py --suite planted --show planted-<base>+<plant>`.
+`go run ./evals --suite planted --show planted-<base>+<plant>`.
 
 - Variant `planted-<base>+<plant>`: the two "must flag" and "consequence"
   sections are its assertions; code checks that the answer matches the
@@ -161,15 +168,15 @@ not the skill.
 ## Run it
 
 ```bash
-python3 evals/run.py --dry-run                     # list what would run
-python3 evals/run.py --suite planted --dry-run     # the planted-flaw pairs
-python3 evals/run.py --suite planted --show planted-loyalty-discount+io-in-rule   # one case in full
-python3 evals/run.py                               # all cases, both conditions
-python3 evals/run.py --cases advise-001-pick-one,survey-001-orders-service
-python3 evals/run.py --conditions skill --runs 3   # repeat to see the spread
-python3 evals/run.py --model <model> --judge-model <model>
-python3 evals/run.py --jobs 8                      # 8 sessions at once, same results
-python3 evals/run.py --regrade evals/results/<dir> --judges 5   # grade stored answers again
+go run ./evals --dry-run                     # list what would run
+go run ./evals --suite planted --dry-run     # the planted-flaw pairs
+go run ./evals --suite planted --show planted-loyalty-discount+io-in-rule   # one case in full
+go run ./evals                               # all cases, both conditions
+go run ./evals --cases advise-001-pick-one,survey-001-orders-service
+go run ./evals --conditions skill --runs 3   # repeat to see the spread
+go run ./evals --model <model> --judge-model <model>
+go run ./evals --jobs 8                      # 8 sessions at once, same results
+go run ./evals --regrade evals/results/<dir> --judges 5   # grade stored answers again
 ```
 
 `--regrade` runs no new sessions: it grades the answers stored in a results
