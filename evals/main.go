@@ -129,7 +129,7 @@ func run() int {
 	regradeDir := fs.String("regrade", "", "grade the answers stored in this results folder again, "+
 		"without running new sessions, to measure how much the grader varies")
 	suite := fs.String("suite", "core", "core: evals.json (the default, and what a PR's eval run means); "+
-		"planted: the planted-flaw pairs in planted/; all: both")
+		"planted: the planted-flaw pairs in planted/; swepr: SWE-PRBench pull requests in swepr/; all: all three")
 	show := fs.String("show", "", "print one case as the session and the grader would see it, and exit")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -152,18 +152,25 @@ func run() int {
 
 	var cases []Case
 	switch *suite {
-	case "core", "planted", "all":
+	case "core", "planted", "swepr", "all":
 	default:
-		return usageError("--suite takes core, planted or all")
+		return usageError("--suite takes core, planted, swepr or all")
 	}
-	if *suite != "planted" {
+	if *suite == "core" || *suite == "all" {
 		core, err := loadCases(filepath.Join(evalsDir, "evals.json"))
 		if err != nil {
 			return usageError("%v", err)
 		}
 		cases = append(cases, core...)
 	}
-	if *suite != "core" {
+	if *suite == "swepr" || *suite == "all" {
+		sw, err := loadSWEPR(filepath.Join(evalsDir, "swepr"))
+		if err != nil {
+			return usageError("%v", err)
+		}
+		cases = append(cases, sw...)
+	}
+	if *suite == "planted" || *suite == "all" {
 		bases, err := loadPlanted(filepath.Join(evalsDir, "planted"))
 		if err == nil {
 			var planted []Case
@@ -210,7 +217,7 @@ func run() int {
 	if *show != "" {
 		c, ok := byID[*show]
 		if !ok {
-			return usageError("unknown case id: %s (add --suite planted or --suite all?)", *show)
+			return usageError("unknown case id: %s (add --suite planted, swepr or all?)", *show)
 		}
 		fmt.Print(c.Prompt, "\n\n--- Assertions\n")
 		for i, a := range c.Assertions {
@@ -417,8 +424,7 @@ func regrade(env *Env, src, outFlag string, jobs int, cases map[string]Case, con
 			rec := r
 			rec.Assertions, rec.Mode, rec.JudgeTokens, rec.JudgeMode = nil, "", Tokens{}, nil
 			rec.JudgeModes, rec.Judges, rec.JudgeErrors, rec.ModeBy = nil, 0, nil, ""
-			judge(env, &rec, c, r.Prompt, r.Answer, r.ChangedText)
-			applyModeSignal(&rec, c)
+			grade(env, &rec, c, r.Prompt, r.Answer, r.ChangedText)
 			results[i] = rec
 		}(i, r)
 	}

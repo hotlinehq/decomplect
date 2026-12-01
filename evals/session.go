@@ -62,6 +62,7 @@ type Record struct {
 	JudgeMode    *string           `json:"judge_mode,omitempty"`
 	ModeBy       string            `json:"mode_by"`
 	Regraded     bool              `json:"regraded,omitempty"`
+	SWEPR        *SWEPRScore       `json:"swepr,omitempty"`
 }
 
 func (r Record) failed() bool { return r.Error != nil && *r.Error != "" }
@@ -270,7 +271,6 @@ func runOne(env *Env, c Case, condition string, run int) Record {
 	for f, t := range changed {
 		rec.ChangedText[f] = truncate(t, 40000)
 	}
-	judge(env, &rec, c, prompt, rec.Answer, changed)
-	applyModeSignal(&rec, c)
+	grade(env, &rec, c, prompt, rec.Answer, changed)
 	return rec
 }

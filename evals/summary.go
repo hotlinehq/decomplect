@@ -127,6 +127,7 @@ func summarize(records []Record, cases map[string]Case) string {
 
 	lines = append(lines, flakyTable(records)...)
 	lines = append(lines, plantedTable(records, cases)...)
+	lines = append(lines, sweprTable(records)...)
 
 	var failed []string
 	for _, r := range records {

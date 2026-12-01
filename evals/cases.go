@@ -27,6 +27,7 @@ type Case struct {
 	Checks         Checks   `json:"checks"`
 
 	Planted *PlantedMeta `json:"-"`
+	SWEPR   *SWEPRTask   `json:"-"`
 }
 
 // Checks are graded by plain code, on the folder before and after the session
