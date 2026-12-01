@@ -154,7 +154,7 @@ func fileChecks(c Case, before, after map[string]string, answer string) []CheckR
 		}
 	}
 	sort.Strings(added)
-	var out []CheckResult
+	out := []CheckResult{} // [] rather than null in results.jsonl, as before
 	if ch.NoNewFiles {
 		out = append(out, CheckResult{"no new files", len(added) == 0, strings.Join(added, ", ")})
 	}

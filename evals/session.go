@@ -49,18 +49,18 @@ type Record struct {
 	Tokens       Tokens            `json:"tokens"`
 	SkillLoaded  bool              `json:"skill_loaded"`
 	ToolsUsed    []string          `json:"tools_used"`
-	ToolCalls    []string          `json:"tool_calls,omitempty"`
+	ToolCalls    []string          `json:"tool_calls"`
 	ChangedFiles []string          `json:"changed_files"`
 	FileChecks   []CheckResult     `json:"file_checks"`
-	ChangedText  map[string]string `json:"changed_text,omitempty"`
+	ChangedText  map[string]string `json:"changed_text"`
 	Assertions   []AssertionResult `json:"assertions"`
 	Mode         string            `json:"mode"`
-	JudgeModes   []string          `json:"judge_modes,omitempty"`
-	Judges       int               `json:"judges,omitempty"`
+	JudgeModes   []string          `json:"judge_modes"`
+	Judges       int               `json:"judges"`
 	JudgeTokens  Tokens            `json:"judge_tokens"`
 	JudgeErrors  []string          `json:"judge_errors,omitempty"`
 	JudgeMode    *string           `json:"judge_mode,omitempty"`
-	ModeBy       string            `json:"mode_by,omitempty"`
+	ModeBy       string            `json:"mode_by"`
 	Regraded     bool              `json:"regraded,omitempty"`
 }
 
