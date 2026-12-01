@@ -142,7 +142,10 @@ case exactly as the session and the grader get it, use
   Locator (optional, a cheap check that the finding points at the planted
   code) and that the verdict is not Ship.
 - Clean twin `planted-<base>-clean`: one assertion per plant, its "must not
-  raise" section, and a code check that the verdict is Ship.
+  raise" section, and a code check that the verdict is Ship. A base whose
+  `clean.md` says `- **Clean must ship:** no` skips both Ship checks (on the
+  twin and on its variants): a review of a design doc almost always asks for
+  some decision before building, so only "quiet on clean" counts there.
 - Every Replace block must occur exactly once in the clean prompt, or the
   runner stops before running anything.
 

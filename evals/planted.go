@@ -24,7 +24,11 @@ type PlantedMeta struct {
 
 type plantedBase struct {
 	ID, ExpectedMode, ModeSignal, Prompt, CleanExpected string
-	Plants                                              []plant
+	// CleanShips is false when a fair review of the clean sample still asks
+	// for decisions before building (a design doc usually does), so the Ship
+	// verdict checks prove nothing and are left out.
+	CleanShips bool
+	Plants     []plant
 }
 
 type plant struct {
@@ -122,7 +126,8 @@ func loadPlanted(root string) ([]plantedBase, error) {
 			return nil, fmt.Errorf("%s/clean.md: the Prompt section needs one ```` block", e.Name())
 		}
 		base := plantedBase{ID: e.Name(), ExpectedMode: meta["mode"], ModeSignal: meta["mode signal"],
-			Prompt: prompt[0], CleanExpected: clean["Why it should ship"]}
+			CleanShips: !strings.EqualFold(meta["clean must ship"], "no"),
+			Prompt:     prompt[0], CleanExpected: clean["Why it should ship"]}
 		files, _ := filepath.Glob(filepath.Join(folder, "*.md"))
 		sort.Strings(files)
 		for _, f := range files {
@@ -191,7 +196,7 @@ func expandPlanted(bases []plantedBase) ([]Case, error) {
 		cases = append(cases, Case{
 			ID: "planted-" + b.ID + "-clean", ExpectedMode: b.ExpectedMode, ModeSignal: b.ModeSignal,
 			Prompt: b.Prompt, ExpectedOutput: b.CleanExpected, Assertions: cleanAssertions,
-			Checks:  Checks{AnswerMatches: []string{Ship}},
+			Checks:  cleanChecks(b),
 			Planted: &PlantedMeta{Base: b.ID, Negatives: negatives},
 		})
 		for _, p := range b.Plants {
@@ -204,7 +209,10 @@ func expandPlanted(bases []plantedBase) ([]Case, error) {
 				prompt = strings.Replace(prompt, e.Find, e.Replace, 1)
 			}
 			prompt = blankRun.ReplaceAllString(prompt, "\n\n") // a deletion leaves no gap
-			checks := Checks{AnswerNotMatches: []string{Ship}}
+			checks := Checks{}
+			if b.CleanShips {
+				checks.AnswerNotMatches = []string{Ship}
+			}
 			locator := ""
 			if p.Locator != "" {
 				checks.AnswerMatches = []string{p.Locator}
@@ -355,6 +363,13 @@ func plantedTable(records []Record, cases map[string]Case) []string {
 			frac(c), frac(e), frac(q)))
 	}
 	return lines
+}
+
+func cleanChecks(b plantedBase) Checks {
+	if b.CleanShips {
+		return Checks{AnswerMatches: []string{Ship}}
+	}
+	return Checks{}
 }
 
 // tri is a pass, a fail, or no data (the clean twin is missing).
