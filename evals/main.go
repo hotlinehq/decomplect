@@ -16,6 +16,7 @@
 //	go run ./evals --dry-run               # show what would run
 //	go run ./evals --suite planted --dry-run
 //	go run ./evals --suite planted --show planted-loyalty-discount+io-in-rule
+//	go run ./evals --suite prs --prefer --jobs 8   # real PRs, judged blind side by side
 //
 // Results go to evals/results/<timestamp>-<commit>/: meta.json (commit, model,
 // conditions, runs), results.jsonl with one record per run, and summary.md.
@@ -129,7 +130,12 @@ func run() int {
 	regradeDir := fs.String("regrade", "", "grade the answers stored in this results folder again, "+
 		"without running new sessions, to measure how much the grader varies")
 	suite := fs.String("suite", "core", "core: evals.json (the default, and what a PR's eval run means); "+
-		"planted: the planted-flaw pairs in planted/; all: both")
+		"planted: the planted-flaw pairs in planted/; prs: real pull requests in prs/, judged only by "+
+		"preference (use with --prefer); all: every suite")
+	prefer := fs.Bool("prefer", false, "after the run, judge each case's baseline and skill answers blind, "+
+		"side by side, and report which one graders would rather receive")
+	preferDir := fs.String("prefer-from", "", "judge the answers stored in this results folder blind, side by side, "+
+		"without running new sessions")
 	show := fs.String("show", "", "print one case as the session and the grader would see it, and exit")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -152,18 +158,25 @@ func run() int {
 
 	var cases []Case
 	switch *suite {
-	case "core", "planted", "all":
+	case "core", "planted", "prs", "all":
 	default:
-		return usageError("--suite takes core, planted or all")
+		return usageError("--suite takes core, planted, prs or all")
 	}
-	if *suite != "planted" {
+	if *suite == "core" || *suite == "all" {
 		core, err := loadCases(filepath.Join(evalsDir, "evals.json"))
 		if err != nil {
 			return usageError("%v", err)
 		}
 		cases = append(cases, core...)
 	}
-	if *suite != "core" {
+	if *suite == "prs" || *suite == "all" {
+		prs, err := loadPRs(filepath.Join(evalsDir, "prs", "swe-prbench.json"))
+		if err != nil {
+			return usageError("%v", err)
+		}
+		cases = append(cases, prs...)
+	}
+	if *suite == "planted" || *suite == "all" {
 		bases, err := loadPlanted(filepath.Join(evalsDir, "planted"))
 		if err == nil {
 			var planted []Case
@@ -219,6 +232,9 @@ func run() int {
 		checks, _ := json.MarshalIndent(c.Checks, "", " ")
 		fmt.Printf("--- Checks\n%s\n", checks)
 		return 0
+	}
+	if *preferDir != "" {
+		return preferFrom(env, *preferDir, *outFlag, *jobs, byID)
 	}
 	if *regradeDir != "" {
 		return regrade(env, *regradeDir, *outFlag, *jobs, byID, conditions)
@@ -320,6 +336,13 @@ func run() int {
 		return usageError("%v", err)
 	}
 	fmt.Print(summary)
+	if *prefer {
+		report, err := writePreferences(outDir, preferAll(env, records, *jobs))
+		if err != nil {
+			return usageError("%v", err)
+		}
+		fmt.Print("\n", report)
+	}
 	fmt.Fprintf(os.Stderr, "Results in %s\n", outDir)
 	if len(records) > 0 && countPass(records, Record.failed) == len(records) {
 		fmt.Fprintln(os.Stderr, "error: every session failed; see the error field in results.jsonl")

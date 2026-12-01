@@ -163,3 +163,60 @@ esac
 		t.Fatalf("summary:\n%s", s)
 	}
 }
+
+// Every real PR loads into a case with the whole diff in one fence.
+func TestPRsLoad(t *testing.T) {
+	cases, err := loadPRs("prs/swe-prbench.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) == 0 {
+		t.Fatal("no PRs")
+	}
+	if err := validateCases(cases); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range cases {
+		if !strings.Contains(c.Prompt, "diff --git") || len(c.Assertions) != 0 {
+			t.Errorf("%s: want a diff and no assertions", c.ID)
+		}
+	}
+	if f := fenceFor("a ``` b ```` c"); f != "`````" {
+		t.Errorf("fence %q", f)
+	}
+}
+
+// A preference run against a stand-in grader that always picks answer 1: the
+// order is counterbalanced, so each pair's votes split by the order shown, and
+// the report counts every decided vote as a pick of the first answer.
+func TestPreferWithFakeClaude(t *testing.T) {
+	dir := t.TempDir()
+	fake := filepath.Join(dir, "claude")
+	script := `#!/bin/sh
+printf '%s\n' '{"type":"result","result":"Sure: {\"prefer\": \"1\", \"why\": \"first\"}","usage":{"input_tokens":5,"output_tokens":5}}'
+`
+	if err := os.WriteFile(fake, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	env := &Env{Claude: fake, Judges: 2, Timeout: 30 * time.Second}
+	recs := []Record{
+		{Case: "a", Condition: "baseline", Run: 1, Prompt: "p", Answer: "base"},
+		{Case: "a", Condition: "skill", Run: 1, Prompt: "p", Answer: "per decomplect's rule"},
+		{Case: "b", Condition: "skill", Run: 1, Prompt: "p", Answer: "unpaired"},
+	}
+	prefs := preferAll(env, recs, 2)
+	if len(prefs) != 1 || prefs[0].Winner != "tie" || prefs[0].Scrubbed != 1 {
+		t.Fatalf("got %+v", prefs)
+	}
+	if v := prefs[0].Votes; v[0].First == v[1].First || v[0].Pick != v[0].First || v[1].Pick != v[1].First {
+		t.Fatalf("votes %+v", v)
+	}
+	report := preferenceReport(prefs)
+	if !strings.Contains(report, "| Graders picking the answer shown first | 100.0% (2/2) |") ||
+		!strings.Contains(report, "| Skill win rate (ties count half) | 50.0% |") {
+		t.Fatalf("report:\n%s", report)
+	}
+	if p := signTest(9, 1); p < 0.021 || p > 0.022 {
+		t.Fatalf("sign test %v", p)
+	}
+}

@@ -153,6 +153,10 @@ func truthy(x any) bool {
 // in the next. Each assertion passes when more than half the graders pass it;
 // the votes are kept so a split shows up as a weak assertion, not a mystery.
 func judge(env *Env, rec *Record, c Case, prompt, answer string, changed map[string]string) {
+	if len(c.Assertions) == 0 { // a case judged only by preference (the prs suite)
+		rec.Assertions, rec.JudgeModes, rec.Mode = []AssertionResult{}, []string{}, "none"
+		return
+	}
 	votes := make([]judgeVote, max(1, env.Judges))
 	for i := range votes {
 		votes[i] = judgeOnce(env, c, prompt, answer, changed)

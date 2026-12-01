@@ -6,3 +6,7 @@ The license covers this repository's own text only. Short quotations from third-
 Brendan Gregg, Jeff Dean and others) are included for citation, each with its author and source.
 They remain the copyright of their respective owners and are not licensed under Apache-2.0.
 Sources are listed in plugins/decomplect/skills/decomplect/references/sources.md and errorbar-sources.md.
+
+evals/prs/swe-prbench.json holds the titles, descriptions and diffs of twelve pull requests from
+SWE-PRBench (https://huggingface.co/datasets/foundry-ai/swe-prbench), licensed CC-BY-4.0. Each
+diff remains under the license of its own repository, named in the file next to its URL.
