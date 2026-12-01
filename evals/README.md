@@ -28,7 +28,8 @@ that helps but triples the cost is a tradeoff worth seeing.
   `summary.md`. Go 1.24 or later, standard library only. `go test ./evals`
   checks that every case loads and every pattern compiles, that the newest
   results folder rebuilds to its own `summary.md`, and runs the whole pipeline
-  against a stand-in `claude` (no real sessions).
+  against a stand-in `claude` (no real sessions). Nothing runs in CI:
+  run the evals and these tests by hand.
 - `results/`: committed past runs, one folder per run, so a new run can be
   compared with the last one.
 

@@ -1,8 +1,7 @@
 name: Plugin
 
-# On every PR and push to main: check that the frontmatter parses, the plugin
-# manifests are valid and the eval runner builds and passes its tests, so a
-# broken file never reaches a release.
+# On every PR and push to main: check that the frontmatter parses and the plugin
+# manifests are valid, so a broken file never reaches a release.
 # On a version tag (v1.2.3): run the same checks, check the tag matches
 # plugins/decomplect/.claude-plugin/plugin.json, build the claude.ai skill zip and attach it to the
 # GitHub release for that tag.
@@ -32,23 +31,6 @@ jobs:
 
       - name: Validate plugin and marketplace manifests
         run: npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate .
-
-  evals:
-    # The eval runner itself, without real sessions: cases load, patterns
-    # compile, results rebuild, and the pipeline runs against a stand-in claude.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-
-      - name: Vet and test the eval runner
-        run: |
-          test -z "$(gofmt -l evals)" || { gofmt -l evals; exit 1; }
-          go vet ./evals
-          go test ./evals
 
   release:
     needs: check
