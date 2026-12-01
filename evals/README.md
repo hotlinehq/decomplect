@@ -18,6 +18,8 @@ that helps but triples the cost is a tradeoff worth seeing.
 - `planted/<base>/`: planted-flaw pairs, one folder per clean sample with one
   Markdown file per planted flaw (see "Planted flaws" below). Not in the
   default run yet.
+- `prs/swe-prbench.json`: twelve real pull requests (title, description and
+  diff only) for the blind preference test. See "Blind preference" below.
 - `fixtures/orders-service/`: a small Go service with one accepted ADR
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
@@ -168,6 +170,53 @@ PR rule in `CLAUDE.md` yet. Run them with `--suite planted` (22 sessions plus
 clean twin with `--runs 5` and keep only twins that ship 5 of 5 with the
 skill, since a clean sample the skill rightly objects to measures the sample,
 not the skill.
+
+## Blind preference (`--prefer`, `prs/`)
+
+The assertions check what a good answer must contain, which says whether the
+skill avoids its pitfalls but not whether its reviews are worth getting. The
+preference test asks that directly. For each case and run, a grader session
+sees the request and both answers, the baseline's and the skill's, labeled only
+"Answer 1" and "Answer 2", and says which one it would rather receive as the
+person who has to act on it (for a review, the PR's author), or that it is a
+tie, and why. It is told to check claims against the change, to count wrong
+claims, padding and nitpicks against an answer, and that length and order mean
+nothing. It is never told what the answer should have found, so it does not
+reward overlap with any key.
+
+- **Blind:** the skill's name is replaced in both answers (the count is kept as
+  `scrubbed`). The skill's headings can still give it away; read the graders'
+  reasons, not only the rate.
+- **Order:** the three graders of a pair see the two orders 2 to 1, which order
+  gets two varying from pair to pair. `preference.md` reports how often the
+  graders picked whichever answer was shown first: far from 50% means order
+  bias.
+- **Result:** each pair takes the majority vote (no majority is a tie).
+  `preference.md` gives the skill's win rate (ties count half), the counts, an
+  exact two-sided sign test on wins against losses, the median length of each
+  side's answers, and one row per pair with a grader's reason.
+  `preference.jsonl` keeps every vote.
+
+`prs/swe-prbench.json` holds twelve pull requests from the eval split of
+[SWE-PRBench](https://huggingface.co/datasets/foundry-ai/swe-prbench)
+(CC-BY-4.0), picked for changes with design content: module extraction,
+reconnect state, renamed public arguments, a race fix, config moves, an API
+option. Only each PR's title, description and diff are kept. The reviewers'
+comments are left out on purpose: scoring a review by how well it matches what
+reviewers happened to write rewards line-level comments, which is not what
+decomplect is for. The `prs` suite turns each PR into a review request on an
+empty folder, with no assertions, so its sessions get no assertion graders.
+
+```bash
+go run ./evals --suite prs --prefer --jobs 8          # 24 sessions plus 36 preference graders
+go run ./evals --prefer-from evals/results/<dir>      # judge answers already stored, any suite
+go run ./evals --cases review-001-hidden-clock --prefer
+```
+
+`--prefer` writes `preference.jsonl` and `preference.md` next to the run's
+`summary.md`; `--prefer-from` writes them to a new `<timestamp>-<commit>-prefer`
+folder. The preference test is not part of the PR gate in `CLAUDE.md`. It is a
+measurement: quote its numbers in a PR, as with `--runs 5`.
 
 ## Run it
 
