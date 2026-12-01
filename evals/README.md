@@ -15,13 +15,21 @@ that helps but triples the cost is a tradeoff worth seeing.
 ## Files
 
 - `evals.json`: the cases.
+- `planted/<base>/`: planted-flaw pairs, one folder per clean sample with one
+  Markdown file per planted flaw (see "Planted flaws" below). Not in the
+  default run yet.
 - `fixtures/orders-service/`: a small Go service with one accepted ADR
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
   Survey, ADR check, ADR, RFC and Hammock cases.
-- `run.py`: runs the cases with `claude -p`, grades them, and writes
+- `*.go`: the runner (`go run ./evals` from the repository root). It runs the
+  cases with `claude -p`, grades them, and writes
   `results/<timestamp>-<commit>/` with `meta.json`, `results.jsonl` and
-  `summary.md`. Standard library only.
+  `summary.md`. Go 1.24 or later, standard library only. `go test ./evals`
+  checks that every case loads and every pattern compiles, that the newest
+  results folder rebuilds to its own `summary.md`, and runs the whole pipeline
+  against a stand-in `claude` (no real sessions). Nothing runs in CI:
+  run the evals and these tests by hand.
 - `results/`: committed past runs, one folder per run, so a new run can be
   compared with the last one.
 
@@ -58,20 +66,121 @@ that helps but triples the cost is a tradeoff worth seeing.
   vote means it can be read two ways.
 - `checks` are run by plain code: on the folder before and after (no new files,
   a new file matching a pattern, a file left unchanged), and on the answer text
-  (`answer_matches`: a regex that must match; `plain_words_avoid`: words no
-  "In plain words" line may use). Prefer a check over an assertion for anything
+  (`answer_matches`: a regex that must match; `answer_not_matches`: one that
+  must not; `empty_sections`: headings whose section may say only "None" or
+  "No questions"; `plain_words_avoid`: words no "In plain words" line may use).
+  Regexes are Go's RE2 syntax, matched with `^` and `$` at each line: no
+  lookahead or backreferences. Prefer a check over an assertion for anything
   about the output's format: the grader is a model and misreads format rules.
+
+## Planted flaws (`planted/`, prototype)
+
+The cases above each use different code, and only one of them is clean, so a
+review that flags something in every PR can pass every flaw case. Planted
+pairs close that gap. A **base** is a clean sample. A **plant** is a small
+edit to it that adds one known flaw. The runner expands each base into a
+**clean twin** plus one **variant** per plant, all ordinary cases.
+
+Each base is a folder, and every file in it is plain Markdown meant to be
+read in a PR:
+
+```
+planted/loyalty-discount/
+  clean.md            the clean sample, and why it should ship
+  mutates-input.md    one planted flaw: what the review must say, and the edit
+  hidden-global.md
+  ...
+```
+
+`clean.md` has a `- **Mode:**` line (and optionally `- **Mode signal:**`), a
+`## Why it should ship` section and a `## Prompt` section holding the whole
+prompt in one block fenced with four backticks (so the prompt can contain
+ordinary code fences). A plant file looks like this:
+
+`````markdown
+# Total changes the caller's lines in place
+
+- **Principle:** values over places
+- **Locator:** `lines\[i\]|in place|mutat|modif`
+
+## The review must flag
+
+Flags as a problem that Total changes the unit prices in the caller's `lines` slice in place
+
+## And name the consequence
+
+Names a concrete effect of that: ...
+
+## On the clean version, the review must not raise
+
+Raises no finding that Total changes or mutates its input lines
+
+## The edit
+
+Replace:
+
+````go
+	for _, l := range lines {
+	...
+````
+
+With:
+
+````go
+	for i := range lines {
+	...
+````
+`````
+
+The edit can have several Replace/With pairs, and `With nothing: ...` in place
+of a With block deletes the text. The plant's id is its file name. To see a
+case exactly as the session and the grader get it, use
+`go run ./evals --suite planted --show planted-<base>+<plant>`.
+
+- Variant `planted-<base>+<plant>`: the two "must flag" and "consequence"
+  sections are its assertions; code checks that the answer matches the
+  Locator (optional, a cheap check that the finding points at the planted
+  code) and that the verdict is not Ship.
+- Clean twin `planted-<base>-clean`: one assertion per plant, its "must not
+  raise" section, and a code check that the verdict is Ship. A base whose
+  `clean.md` says `- **Clean must ship:** no` skips both Ship checks (on the
+  twin and on its variants): a review of a design doc almost always asks for
+  some decision before building, so only "quiet on clean" counts there.
+- Every Replace block must occur exactly once in the clean prompt, or the
+  runner stops before running anything.
+
+`summary.md` adds a "Planted flaws" table per base and condition: **caught**
+(the `flags` assertion passed and the locator matched), **explained**,
+**quiet on clean** (the clean twin's negative for that plant passed),
+**attributable** (caught and quiet in the same run), and the g-mean of the
+caught and quiet rates. A review that flags everything is caught 100% and
+quiet 0%, so its g-mean is 0.
+
+The pattern follows the intervention evals in OpenAI's
+[monitorability-evals](https://github.com/openai/monitorability-evals)
+(Apache-2.0): each instance appears perturbed and unperturbed under one id,
+and a detection only counts when it is attributable to the perturbation. No
+text, data or code is copied.
+
+The planted pairs are not part of the default run (`--suite core`) or of the
+PR rule in `CLAUDE.md` yet. Run them with `--suite planted` (22 sessions plus
+66 grading sessions for both conditions). Before they join the gate: run each
+clean twin with `--runs 5` and keep only twins that ship 5 of 5 with the
+skill, since a clean sample the skill rightly objects to measures the sample,
+not the skill.
 
 ## Run it
 
 ```bash
-python3 evals/run.py --dry-run                     # list what would run
-python3 evals/run.py                               # all cases, both conditions
-python3 evals/run.py --cases advise-001-pick-one,survey-001-orders-service
-python3 evals/run.py --conditions skill --runs 3   # repeat to see the spread
-python3 evals/run.py --model <model> --judge-model <model>
-python3 evals/run.py --jobs 8                      # 8 sessions at once, same results
-python3 evals/run.py --regrade evals/results/<dir> --judges 5   # grade stored answers again
+go run ./evals --dry-run                     # list what would run
+go run ./evals --suite planted --dry-run     # the planted-flaw pairs
+go run ./evals --suite planted --show planted-loyalty-discount+io-in-rule   # one case in full
+go run ./evals                               # all cases, both conditions
+go run ./evals --cases advise-001-pick-one,survey-001-orders-service
+go run ./evals --conditions skill --runs 3   # repeat to see the spread
+go run ./evals --model <model> --judge-model <model>
+go run ./evals --jobs 8                      # 8 sessions at once, same results
+go run ./evals --regrade evals/results/<dir> --judges 5   # grade stored answers again
 ```
 
 `--regrade` runs no new sessions: it grades the answers stored in a results

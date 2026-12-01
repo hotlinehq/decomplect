@@ -15,7 +15,7 @@ commands or the agent under `plugins/decomplect/`, `SKILL.single-file.md`) or
    `evals/results/` (see its `meta.json`):
 
    ```bash
-   python3 evals/run.py --model <model from the last meta.json>
+   go run ./evals --model <model from the last meta.json>
    ```
 
    A full run is 34 sessions plus 102 grading sessions (3 per answer) and takes a while. Run it
