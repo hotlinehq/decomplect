@@ -164,7 +164,7 @@ Lead with the outcome in one or two plain sentences, with no label (the
 ## Problem fit
 <Is a problem stated? Does the change solve that problem and not merely add a feature?>
 Load assumed: <one person running a script | <N> requests/s | many workers ...>
-New jobs and owners: <each new job: where the change puts it, and the part that already does that work; a mismatch with no reason names its finding. Only for a design doc, RFC, ADR or a new module, package or service>
+New jobs and owners: <each new job: where the change puts it, and the part that already does that work; a mismatch with no reason names its finding. Left out when Review step 2 skips this>
 
 ## Findings
 ### 1. [severity] <short title>
