@@ -24,6 +24,11 @@ that helps but triples the cost is a tradeoff worth seeing.
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
   Survey, ADR check, ADR, RFC and Hammock cases.
+- `fixtures/shop-service/`: a small shop service with five accepted design docs;
+  one of them plans a notifications-service as the only sender to customers.
+  Used by review-006 and review-007: a card expiry design that contacts customers
+  from the shop without a reason (must be flagged) and its twin that gives one
+  (must not).
 - `*.go`: the runner (`go run ./evals` from the repository root). It runs the
   cases with `claude -p`, grades them, and writes
   `results/<timestamp>-<commit>/` with `meta.json`, `results.jsonl` and
@@ -238,7 +243,7 @@ from skill noise (the answers differ). With `--runs` above 1 or several
 graders, `summary.md` adds a table of every item that did not pass every time,
 with how often the graders split.
 
-A full run is 34 sessions plus 102 grading sessions (3 per answer). The Survey and RFC cases
+A full run is 38 sessions plus 114 grading sessions (3 per answer). The Survey and RFC cases
 read the fixture repo and cost the most.
 
 `summary.md` reports, for each condition, the share of assertions and file

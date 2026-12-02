@@ -8,6 +8,10 @@ to evidence. Principle numbers refer to `principles.md`.
 - [ ] Does the change address that problem, or a symptom of it?
 - [ ] Were alternatives considered? Is the status quo one of them?
 - [ ] Are known tradeoffs and open questions stated?
+- [ ] For a design doc, RFC, ADR, or code that adds a module, package or service:
+      for each new job, which part, built or only planned, already does that kind of
+      work? If the change puts the job elsewhere, does it say why? (1.9, 6.4; Review
+      step 2, "Who owns each new job")
 - [ ] For design docs and ADRs: does the tradeoff table have a status quo column, rows
       that actually differ, must rows marked (must), and no all-green or scored
       column? Does an ADR have a Confirmation line? (Smells in `tradeoff-table.md`.)

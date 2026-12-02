@@ -94,6 +94,19 @@ revisit, use **ADR check**.
    Find the expected load (README, deploy config, the numbers in the PR or design):
    one person running a script, or many users and processes at once. Judge state,
    time and boundary findings against it, and say which load you assumed.
+   **Who owns each new job.** When the change is a design doc, RFC or ADR, or code
+   that adds a module, package or service: list the system's parts, built and only
+   planned, from the repo's map of parts (architecture diagrams, design and decision
+   docs, the glossary, the README; with none, the code). Read the map even when the
+   change does not link it: the part it skips is the one it never names. Then list
+   each new job the change adds (a duty the system must now carry out: keep X, send
+   Y, check Z) and, for each, the part that already does that kind of work. A planned
+   part with no code counts. When the change puts a job somewhere else and gives no
+   reason, that is a finding: name the owner it passed over and what two homes for
+   one job cost (two copies of the rule, two places to change, one gets skipped). A
+   stated reason ("the notifier ships after us") is a decision, not a finding. Write
+   the result as the `New jobs and owners:` line under Problem fit. A change that
+   only edits existing parts skips this and leaves the line out.
 3. Walk the checklist in the Appendix: Review checklist section below. Only raise items you can
    point at in the code or doc.
 4. **Check before you report.** Every finding needs a concrete case: this caller,
@@ -150,6 +163,7 @@ Lead with the outcome in one or two plain sentences, with no label (the
 ## Problem fit
 <Is a problem stated? Does the change solve that problem and not merely add a feature?>
 Load assumed: <one person running a script | <N> requests/s | many workers ...>
+New jobs and owners: <each new job: where the change puts it, and the part that already does that work; a mismatch with no reason names its finding. Left out when Review step 2 skips this>
 
 ## Findings
 ### 1. [severity] <short title>
@@ -875,6 +889,10 @@ to evidence. Principle numbers refer to the Appendix: Principles section above.
 - [ ] Does the change address that problem, or a symptom of it?
 - [ ] Were alternatives considered? Is the status quo one of them?
 - [ ] Are known tradeoffs and open questions stated?
+- [ ] For a design doc, RFC, ADR, or code that adds a module, package or service:
+      for each new job, which part, built or only planned, already does that kind of
+      work? If the change puts the job elsewhere, does it say why? (1.9, 6.4; Review
+      step 2, "Who owns each new job")
 - [ ] For design docs and ADRs: does the tradeoff table have a status quo column, rows
       that actually differ, must rows marked (must), and no all-green or scored
       column? Does an ADR have a Confirmation line? (Smells in the Appendix: Tradeoff tables section below.)
