@@ -24,8 +24,8 @@ that helps but triples the cost is a tradeoff worth seeing.
   and three planted problems (a hidden clock in the pricing rule, a status
   overwritten in place, SQL in a handler against ADR 0001). Used by the
   Survey, ADR check, ADR, RFC and Hammock cases.
-- `fixtures/shop-service/`: a small shop service whose README
-  and its `docs/design/` plan a notifications-service that owns customer email. Used by
+- `fixtures/shop-service/`: a small shop service whose accepted design doc in
+  `docs/design/` plans a notifications-service that owns customer email. Used by
   review-006 and review-007: a design doc that puts customer email in the shop
   without a reason (must be flagged) and its twin that gives one (must not).
 - `*.go`: the runner (`go run ./evals` from the repository root). It runs the

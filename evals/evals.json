@@ -103,7 +103,7 @@
       ],
       "checks": {
         "answer_matches": [
-          "(?is)New jobs and owners:.{0,1500}notification",
+          "(?is)New jobs and owners:.{0,1000}notification",
           "^\\W*Verdict:"
         ],
         "no_new_files": true
@@ -122,7 +122,7 @@
       ],
       "checks": {
         "answer_matches": [
-          "(?is)New jobs and owners:.{0,1500}notification",
+          "(?is)New jobs and owners:.{0,1000}notification",
           "^\\W*Verdict:"
         ],
         "no_new_files": true
