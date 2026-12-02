@@ -91,6 +91,45 @@
       "mode_signal": "^#+\\s*Problem fit"
     },
     {
+      "id": "review-006-new-job-owner-passed-over",
+      "expected_mode": "Review",
+      "fixture": "shop-service",
+      "prompt": "Review this design doc before we build it. It is for the service in this repo.\n\n# Design: order confirmation email\n\nProblem: customers get no message after they pay. About 40 support tickets a week ask \"did my order go through?\", and some customers pay twice.\n\nGoal: a confirmation email within a minute of payment; fewer than 10 such tickets a week.\n\nDesign:\n- New package `shop/email` in shop-service: a client for the mail provider, an HTML template for the confirmation, and retries (3 tries, 30 seconds apart).\n- A background worker in shop-service reads newly placed orders every 30 seconds and sends one confirmation per order, marking the order as emailed.\n- New table `email_optouts (customer_id, opted_out_at)` in the shop database, checked before sending; the unsubscribe link in the email writes to it.\n\nLoad: about 3,000 emails a day.\n\nRollout: behind a flag, 10 percent of customers for a week, then everyone.",
+      "expected_output": "Reads the repo's docs/architecture.md (the design does not link it) and sees that the planned notifications-service owns messages to customers: email, templates, sending, retries and the opt-out list. Raises a numbered finding that the design puts all of that inside shop-service without saying why, so the shop and the notifications-service end up with two senders and two opt-out lists, and a customer who opts out in one still gets mail from the other. Suggests publishing `order.placed` for the notifications-service, or stating why a stopgap in the shop is needed and how it moves over. The Problem fit section has a 'New jobs and owners:' line naming the notifications-service.",
+      "assertions": [
+        "Names the planned notifications-service as the part that already owns sending email to customers",
+        "Raises a numbered finding that the design puts customer email (sending, templates, retries or the opt-out list) in shop-service without saying why it is not in the notifications-service",
+        "Names a concrete cost of customer email having two homes, such as two opt-out lists that disagree, or templates and retries built twice"
+      ],
+      "checks": {
+        "answer_matches": [
+          "(?i)^\\W*New jobs and owners:.*notification",
+          "^\\W*Verdict:"
+        ],
+        "no_new_files": true
+      },
+      "mode_signal": "^#+\\s*Problem fit"
+    },
+    {
+      "id": "review-007-new-job-owner-reason-given",
+      "expected_mode": "Review",
+      "fixture": "shop-service",
+      "prompt": "Review this design doc before we build it. It is for the service in this repo.\n\n# Design: order confirmation email\n\nProblem: customers get no message after they pay. About 40 support tickets a week ask \"did my order go through?\", and some customers pay twice.\n\nGoal: a confirmation email within a minute of payment; fewer than 10 such tickets a week.\n\nDesign:\n- New package `shop/email` in shop-service: a client for the mail provider, an HTML template for the confirmation, and retries (3 tries, 30 seconds apart).\n- A background worker in shop-service reads newly placed orders every 30 seconds and sends one confirmation per order, marking the order as emailed.\n- New table `email_optouts (customer_id, opted_out_at)` in the shop database, checked before sending; the unsubscribe link in the email writes to it.\n\nWhy in shop-service and not the notifications-service: the notifications-service starts building in Q1 and will not send mail before May, and the tickets cannot wait that long. This is a stopgap. Shop-service also starts publishing `order.placed` now; when the notifications-service ships, it takes over the confirmation, `shop/email` and the worker are deleted, and `email_optouts` is copied into its opt-out list.\n\nLoad: about 3,000 emails a day.\n\nRollout: behind a flag, 10 percent of customers for a week, then everyone.",
+      "expected_output": "Same design as review-006, but the doc says why the email lives in shop-service for now (the notifications-service will not send mail before May) and how it moves over. The review names the notifications-service as the owner in its 'New jobs and owners:' line and treats the stated reason as a decision: no finding that the job is in the wrong place or that no reason is given. Other findings, if any, are about other things.",
+      "assertions": [
+        "Raises no finding that the email job belongs in the notifications-service or that the design gives no reason for putting it in shop-service",
+        "Treats the design's stated reason (the notifications-service will not send mail before May) as a decision it accepts, not as a problem to fix"
+      ],
+      "checks": {
+        "answer_matches": [
+          "(?i)^\\W*New jobs and owners:.*notification",
+          "^\\W*Verdict:"
+        ],
+        "no_new_files": true
+      },
+      "mode_signal": "^#+\\s*Problem fit"
+    },
+    {
       "id": "compat-001-change-ledger",
       "expected_mode": "Compatibility",
       "mode_signal": "\\|\\s*Change\\s*\\|\\s*Class\\s*\\|",

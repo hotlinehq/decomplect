@@ -95,6 +95,19 @@ revisit, use **ADR check**.
    Find the expected load (README, deploy config, the numbers in the PR or design):
    one person running a script, or many users and processes at once. Judge state,
    time and boundary findings against it, and say which load you assumed.
+   **Who owns each new job.** When the change is a design doc, RFC or ADR, or code
+   that adds a module, package or service: list the system's parts, built and only
+   planned, from the repo's map of parts (architecture diagrams, design and decision
+   docs, the glossary, the README; with none, the code). Read the map even when the
+   change does not link it: the part it skips is the one it never names. Then list
+   each new job the change adds (a duty the system must now carry out: keep X, send
+   Y, check Z) and, for each, the part that already does that kind of work. A planned
+   part with no code counts. When the change puts a job somewhere else and gives no
+   reason, that is a finding: name the owner it passed over and what two homes for
+   one job cost (two copies of the rule, two places to change, one gets skipped). A
+   stated reason ("the notifier ships after us") is a decision, not a finding. Write
+   the result as the `New jobs and owners:` line under Problem fit. A change that
+   only edits existing parts skips this and leaves the line out.
 3. Walk the checklist in `references/review-checklist.md`. Only raise items you can
    point at in the code or doc.
 4. **Check before you report.** Every finding needs a concrete case: this caller,
@@ -151,6 +164,7 @@ Lead with the outcome in one or two plain sentences, with no label (the
 ## Problem fit
 <Is a problem stated? Does the change solve that problem and not merely add a feature?>
 Load assumed: <one person running a script | <N> requests/s | many workers ...>
+New jobs and owners: <each new job: where the change puts it, and the part that already does that work; a mismatch with no reason names its finding. Only for a design doc, RFC, ADR or a new module, package or service>
 
 ## Findings
 ### 1. [severity] <short title>

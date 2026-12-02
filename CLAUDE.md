@@ -18,7 +18,7 @@ commands or the agent under `plugins/decomplect/`, `SKILL.single-file.md`) or
    go run ./evals --model <model from the last meta.json>
    ```
 
-   A full run is 34 sessions plus 102 grading sessions (3 per answer) and takes a while. Run it
+   A full run is 38 sessions plus 114 grading sessions (3 per answer) and takes a while. Run it
    in the background.
 3. Commit the new `evals/results/<timestamp>-<commit>/` folder in the same PR:
    only the final full run at the PR's last commit. Measurement runs along the
