@@ -646,7 +646,9 @@ Contents: 1. Simplicity and complecting · 2. Information, data, and values ·
   decisions, which needs comparison over time. Records should be enduring and
   accreting, like source control and logs.
 - **Spot it:** no created/valid-from timestamps; status columns overwritten with no
-  event history; "we'll mine the logs" as the history strategy.
+  event history; "we'll mine the logs" as the history strategy; facts with no source
+  (an imported price or a status nobody can trace to the person, job or feed that
+  recorded it).
 - **Language translation:** append-only event or fact tables, temporal tables,
   as-of queries, immutable object storage keys, audit tables as first-class data.
 - **Source:** The Value of Values; Deconstructing the Database; The Functional Database.
@@ -930,7 +932,8 @@ to evidence. Principle numbers refer to the Appendix: Principles section above.
 - [ ] Is optionality modeled per operation, or are shapes full of nullable/Maybe fields?
 - [ ] Do consumers tolerate and pass through unknown fields?
 - [ ] Does any write overwrite facts the business may need later (status, price, address)?
-- [ ] Is time recorded (when it happened, when we learned it)?
+- [ ] Is time recorded (when it happened, when we learned it), and the source (who or
+      what recorded it, from what input)? (2.6)
 
 ### D. State and time (3.x)
 - [ ] How many places hold mutable state? Can any become values?
@@ -947,6 +950,11 @@ to evidence. Principle numbers refer to the Appendix: Principles section above.
 - [ ] Is a graph of services triggering effects on each other forming (distributed objects)?
 - [ ] Are formats and protocols standard, not bespoke?
 - [ ] Is failure handled as the system's model: timeouts, retries, idempotency, partial failure?
+- [ ] For code that acts on a language model's output (an agent loop, a tool call, a
+      generated query or command): is the output parsed into plain data and checked,
+      first its shape, then its meaning against what the system already knows, before
+      anything acts on it? Is the model's proposal (a tool call as data) separate from
+      the code that carries it out, so a call can be logged, tested and refused? (2.7, 3.x)
 - [ ] Is a transformation duplicated per conveyance (batch, stream, API) instead of shared?
 
 ### F. Compatibility (5.x)
@@ -1236,11 +1244,19 @@ _Avoid_: delivery, parcel
 **Hold**:
 A stop placed on a shipment until someone releases it, with the reason it was placed.
 _Avoid_: block, freeze
+_Not_: a payment held by the bank, which is a *Payment review*
 ```
 
 - **One canonical word per thing.** When the code, the docs and the person use
   several words for the same thing, pick one and list the others under `_Avoid_`.
 - **Say what it is, not what it does,** in one or two sentences.
+- **Settle the borderline case.** When there is a case people could put on either
+  side (is a partial refund a cancellation?), say where it falls in an optional
+  `_Not_` line, naming the term it belongs to if there is one.
+- **Use the word the domain already has.** Before coining a word, take the one the
+  users already say, or the one a standard or an external API the system talks to
+  uses (ISO 4217 *currency*, the payment provider's *chargeback*). Coin a word only
+  when none fits.
 - **Only this project's words.** General programming terms (timeout, retry, cache)
   do not belong, even when the code uses them everywhere.
 - **No decisions and no implementation.** Not a spec, not notes, not a place for
@@ -1254,8 +1270,9 @@ _Avoid_: block, freeze
   defines differently, say so at once: "GLOSSARY.md defines *cancellation* as the
   whole order being withdrawn, but you seem to mean one line item. Which is it?"
 - **Sharpen fuzzy words.** When a word could mean two things ("account": the
-  customer or the login?), name both and propose one canonical term. This is a
-  question for the person, asked in the usual shape.
+  customer or the login?), name both and propose one canonical term. When a case
+  could fall on either side of a term, ask where it falls. This is a question for
+  the person, asked in the usual shape.
 - **Check the code's words too.** When the code uses one name for two concepts, or
   two names for one, raise it: the glossary is where that gets settled.
 - **Write it when it is settled.** Add or fix the entry right away and say so in one

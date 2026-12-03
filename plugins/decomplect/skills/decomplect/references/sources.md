@@ -24,6 +24,12 @@ that work by coincidence draw on *The Pragmatic Programmer* by Andrew Hunt and D
 Thomas ([pragprog.com](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/)),
 its DRY and "don't program by coincidence" tips. No text from it is reproduced here.
 
+The review line on code that acts on a language model's output (check the output
+between the steps of an agent loop, before anything acts on it) and the glossary's
+borderline case and borrowed words draw on a conference talk on agentic AI and
+ontologies ([video](https://www.youtube.com/watch?v=438fSpJ-FjE)). No text from it is
+reproduced here.
+
 | Talk | Year | Main themes used | Video |
 |---|---|---|---|
 | Design in Practice | 2023 | phases, problem statement, decision matrix, words, glossary | https://www.youtube.com/watch?v=c5QF2HjHLSE |

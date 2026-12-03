@@ -243,7 +243,7 @@ from skill noise (the answers differ). With `--runs` above 1 or several
 graders, `summary.md` adds a table of every item that did not pass every time,
 with how often the graders split.
 
-A full run is 38 sessions plus 114 grading sessions (3 per answer). The Survey and RFC cases
+A full run is 40 sessions plus 120 grading sessions (3 per answer). The Survey and RFC cases
 read the fixture repo and cost the most.
 
 `summary.md` reports, for each condition, the share of assertions and file

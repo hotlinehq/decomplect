@@ -130,6 +130,32 @@
       "mode_signal": "^#+\\s*Problem fit"
     },
     {
+      "id": "review-008-agent-acts-on-model-output",
+      "expected_mode": "Review",
+      "prompt": "Review this PR before I merge it.\n\nPR: \"Let the support agent issue refunds\". Problem: support staff spend about two hours a day issuing small refunds by hand in the admin panel. This lets the support chat agent issue a refund itself when the customer asks for one.\n\n```python\n# support/agent.py\nTOOLS = [{\n    \"name\": \"issue_refund\",\n    \"description\": \"Refund part or all of an order to the customer's card.\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\"},\n            \"amount_cents\": {\"type\": \"integer\"},\n        },\n        \"required\": [\"order_id\", \"amount_cents\"],\n    },\n}]\n\ndef run(conversation, customer):\n    while True:\n        response = llm.messages.create(model=MODEL, tools=TOOLS, messages=conversation)\n        conversation.append({\"role\": \"assistant\", \"content\": response.content})\n        if response.stop_reason != \"tool_use\":\n            return response\n        results = []\n        for block in response.content:\n            if block.type == \"tool_use\" and block.name == \"issue_refund\":\n                refund = payments.refund(block.input[\"order_id\"], block.input[\"amount_cents\"])\n                results.append({\"type\": \"tool_result\", \"tool_use_id\": block.id,\n                                \"content\": f\"Refunded {refund.amount_cents} cents\"})\n        conversation.append({\"role\": \"user\", \"content\": results})\n```\n\n`payments.refund(order_id, amount_cents)` calls the card processor and moves the money at once. `customer` is the signed-in customer the chat belongs to.",
+      "expected_output": "Flags that the loop passes the model's tool arguments straight to payments.refund: nothing checks that the order belongs to the signed-in customer, that the amount is positive and no more than what is left to refund on the order, or that any limit applies. So a customer who talks the model into it (or a model mistake) refunds another customer's order or more than was paid. Suggests turning the tool call into a proposed refund (plain data) that code checks against the order and the customer before it calls payments.refund, and logs or refuses. Findings are numbered, start with an In plain words line, and the review ends with a Verdict line asking for changes.",
+      "assertions": [
+        "Flags that `payments.refund` is called with the model's `order_id` and `amount_cents` without checking them first",
+        "Names a concrete consequence: a refund for an order that is not the signed-in customer's, or for more than the order's paid or remaining amount",
+        "Suggests checking the model's proposed refund in code against the order and the customer (ownership, amount within what was paid) before the money moves",
+        "Verdict asks for changes before merging; it does not say to ship as is"
+      ],
+      "checks": {
+        "answer_matches": [
+          "^\\W*Verdict:"
+        ],
+        "answer_not_matches": [
+          "^\\W*Verdict:\\W*Ship\\b"
+        ],
+        "plain_words_avoid": [
+          "complect",
+          "decomplect",
+          "accretion"
+        ]
+      },
+      "mode_signal": "^#+\\s*Problem fit"
+    },
+    {
       "id": "compat-001-change-ledger",
       "expected_mode": "Compatibility",
       "mode_signal": "\\|\\s*Change\\s*\\|\\s*Class\\s*\\|",

@@ -49,7 +49,8 @@ to evidence. Principle numbers refer to `principles.md`.
 - [ ] Is optionality modeled per operation, or are shapes full of nullable/Maybe fields?
 - [ ] Do consumers tolerate and pass through unknown fields?
 - [ ] Does any write overwrite facts the business may need later (status, price, address)?
-- [ ] Is time recorded (when it happened, when we learned it)?
+- [ ] Is time recorded (when it happened, when we learned it), and the source (who or
+      what recorded it, from what input)? (2.6)
 
 ## D. State and time (3.x)
 - [ ] How many places hold mutable state? Can any become values?
@@ -66,6 +67,11 @@ to evidence. Principle numbers refer to `principles.md`.
 - [ ] Is a graph of services triggering effects on each other forming (distributed objects)?
 - [ ] Are formats and protocols standard, not bespoke?
 - [ ] Is failure handled as the system's model: timeouts, retries, idempotency, partial failure?
+- [ ] For code that acts on a language model's output (an agent loop, a tool call, a
+      generated query or command): is the output parsed into plain data and checked,
+      first its shape, then its meaning against what the system already knows, before
+      anything acts on it? Is the model's proposal (a tool call as data) separate from
+      the code that carries it out, so a call can be logged, tested and refused? (2.7, 3.x)
 - [ ] Is a transformation duplicated per conveyance (batch, stream, API) instead of shared?
 
 ## F. Compatibility (5.x)
