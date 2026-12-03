@@ -34,11 +34,19 @@ _Avoid_: delivery, parcel
 **Hold**:
 A stop placed on a shipment until someone releases it, with the reason it was placed.
 _Avoid_: block, freeze
+_Not_: a payment held by the bank, which is a *Payment review*
 ```
 
 - **One canonical word per thing.** When the code, the docs and the person use
   several words for the same thing, pick one and list the others under `_Avoid_`.
 - **Say what it is, not what it does,** in one or two sentences.
+- **Settle the borderline case.** When there is a case people could put on either
+  side (is a partial refund a cancellation?), say where it falls in an optional
+  `_Not_` line, naming the term it belongs to if there is one.
+- **Use the word the domain already has.** Before coining a word, take the one the
+  users already say, or the one a standard or an external API the system talks to
+  uses (ISO 4217 *currency*, the payment provider's *chargeback*). Coin a word only
+  when none fits.
 - **Only this project's words.** General programming terms (timeout, retry, cache)
   do not belong, even when the code uses them everywhere.
 - **No decisions and no implementation.** Not a spec, not notes, not a place for
@@ -52,8 +60,9 @@ _Avoid_: block, freeze
   defines differently, say so at once: "GLOSSARY.md defines *cancellation* as the
   whole order being withdrawn, but you seem to mean one line item. Which is it?"
 - **Sharpen fuzzy words.** When a word could mean two things ("account": the
-  customer or the login?), name both and propose one canonical term. This is a
-  question for the person, asked in the usual shape.
+  customer or the login?), name both and propose one canonical term. When a case
+  could fall on either side of a term, ask where it falls. This is a question for
+  the person, asked in the usual shape.
 - **Check the code's words too.** When the code uses one name for two concepts, or
   two names for one, raise it: the glossary is where that gets settled.
 - **Write it when it is settled.** Add or fix the entry right away and say so in one

@@ -173,7 +173,9 @@ Contents: 1. Simplicity and complecting · 2. Information, data, and values ·
   decisions, which needs comparison over time. Records should be enduring and
   accreting, like source control and logs.
 - **Spot it:** no created/valid-from timestamps; status columns overwritten with no
-  event history; "we'll mine the logs" as the history strategy.
+  event history; "we'll mine the logs" as the history strategy; facts with no source
+  (an imported price or a status nobody can trace to the person, job or feed that
+  recorded it).
 - **Language translation:** append-only event or fact tables, temporal tables,
   as-of queries, immutable object storage keys, audit tables as first-class data.
 - **Source:** The Value of Values; Deconstructing the Database; The Functional Database.
