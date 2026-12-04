@@ -30,6 +30,12 @@ borderline case and borrowed words draw on a conference talk on agentic AI and
 ontologies ([video](https://www.youtube.com/watch?v=438fSpJ-FjE)). No text from it is
 reproduced here.
 
+The review line on an agent's memory or rules (read a current view built from the
+record, not the whole record) draws on Steve Yegge's talk on software factories and
+the "garbage dump" of append-only agent notes
+([video](https://www.youtube.com/watch?v=SRhXgeNluIk)). No text from it is reproduced
+here.
+
 | Talk | Year | Main themes used | Video |
 |---|---|---|---|
 | Design in Practice | 2023 | phases, problem statement, decision matrix, words, glossary | https://www.youtube.com/watch?v=c5QF2HjHLSE |

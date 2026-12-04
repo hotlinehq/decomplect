@@ -72,6 +72,11 @@ to evidence. Principle numbers refer to `principles.md`.
       first its shape, then its meaning against what the system already knows, before
       anything acts on it? Is the model's proposal (a tool call as data) separate from
       the code that carries it out, so a call can be logged, tested and refused? (2.7, 3.x)
+- [ ] For code that keeps an agent's memory, notes or rules between sessions: does the
+      agent read a current view (what holds now) built from the record, or the whole
+      record? Can a note replace or retire an earlier one, so it drops out of that view
+      while the record keeps it and what replaced it? Is each note's source and time
+      kept, so a ruling and a guess don't read alike? (2.5, 2.6, 1.9)
 - [ ] Is a transformation duplicated per conveyance (batch, stream, API) instead of shared?
 
 ## F. Compatibility (5.x)

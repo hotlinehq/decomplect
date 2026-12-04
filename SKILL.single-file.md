@@ -648,7 +648,9 @@ Contents: 1. Simplicity and complecting · 2. Information, data, and values ·
 - **Spot it:** no created/valid-from timestamps; status columns overwritten with no
   event history; "we'll mine the logs" as the history strategy; facts with no source
   (an imported price or a status nobody can trace to the person, job or feed that
-  recorded it).
+  recorded it); an agent's notes or rules log pasted whole into every prompt, so a
+  ruling that a later one replaced still reads as in force (keep the log, build the
+  current view from it).
 - **Language translation:** append-only event or fact tables, temporal tables,
   as-of queries, immutable object storage keys, audit tables as first-class data.
 - **Source:** The Value of Values; Deconstructing the Database; The Functional Database.
@@ -955,6 +957,11 @@ to evidence. Principle numbers refer to the Appendix: Principles section above.
       first its shape, then its meaning against what the system already knows, before
       anything acts on it? Is the model's proposal (a tool call as data) separate from
       the code that carries it out, so a call can be logged, tested and refused? (2.7, 3.x)
+- [ ] For code that keeps an agent's memory, notes or rules between sessions: does the
+      agent read a current view (what holds now) built from the record, or the whole
+      record? Can a note replace or retire an earlier one, so it drops out of that view
+      while the record keeps it and what replaced it? Is each note's source and time
+      kept, so a ruling and a guess don't read alike? (2.5, 2.6, 1.9)
 - [ ] Is a transformation duplicated per conveyance (batch, stream, API) instead of shared?
 
 ### F. Compatibility (5.x)

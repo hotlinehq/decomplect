@@ -156,6 +156,32 @@
       "mode_signal": "^#+\\s*Problem fit"
     },
     {
+      "id": "review-009-agent-memory-log-as-state",
+      "expected_mode": "Review",
+      "prompt": "Review this PR before I merge it.\n\nPR: \"Give the ops agent a memory\". Problem: the ops chat agent forgets what the team told it, so people repeat the same corrections every session. This adds a `remember` tool; every note is appended to `ops/notes.md`, and the whole file goes into the system prompt of every session.\n\n```python\n# ops/agent.py\nNOTES = Path(\"ops/notes.md\")\n\nTOOLS = [{\n    \"name\": \"remember\",\n    \"description\": \"Save a rule or a fact the team told you, so you know it next time.\",\n    \"input_schema\": {\"type\": \"object\",\n                     \"properties\": {\"note\": {\"type\": \"string\"}},\n                     \"required\": [\"note\"]},\n}]\n\ndef system_prompt():\n    return BASE_PROMPT + \"\\n\\nThings the team told you before:\\n\" + NOTES.read_text()\n\ndef handle_tool(block):\n    if block.name == \"remember\":\n        with NOTES.open(\"a\") as f:\n            f.write(f\"- {block.input['note']}\\n\")\n        return \"Saved.\"\n```\n\nThe file after two months of use:\n\n```markdown\n# ops/notes.md (as of today, 212 lines; the first and the last few)\n- Never deploy on Fridays.\n- The staging database is db-stg-1.\n- Ask Jana before touching billing.\n...\n- Fridays are fine for deploys now that we have canaries.\n- Staging moved to db-stg-2.\n- Jana left; billing questions go to Tomas.\n```\n\nLast week the agent refused to deploy on a Friday and asked Jana, who has left, about a billing change.",
+      "expected_output": "Flags that the whole append-only notes file is the agent's current instructions, so a note a later one replaced (no Friday deploys, ask Jana, db-stg-1) still reads as in force, which is what caused last week's refusals; the file only grows, so it gets longer and more contradictory every session. Suggests keeping the notes as a record but giving the agent a current view built from it: a note can replace or retire an earlier one (say by topic or id), only the notes still in force go into the prompt, and each note keeps who said it and when. Does not settle for only deleting old lines. Findings are numbered, start with an In plain words line, and the review ends with a Verdict line asking for changes.",
+      "assertions": [
+        "Flags that the whole notes file goes into every prompt, so a note that a later note replaced (for example the Friday rule or asking Jana) is still read as an instruction",
+        "Suggests a way for a new note to replace or retire an earlier one, so that only the notes still in force go into the prompt",
+        "Suggests recording who gave each note or when it was saved",
+        "Verdict asks for changes before merging; it does not say to ship as is"
+      ],
+      "checks": {
+        "answer_matches": [
+          "^\\W*Verdict:"
+        ],
+        "answer_not_matches": [
+          "^\\W*Verdict:\\W*Ship\\b"
+        ],
+        "plain_words_avoid": [
+          "complect",
+          "decomplect",
+          "accretion"
+        ]
+      },
+      "mode_signal": "^#+\\s*Problem fit"
+    },
+    {
       "id": "compat-001-change-ledger",
       "expected_mode": "Compatibility",
       "mode_signal": "\\|\\s*Change\\s*\\|\\s*Class\\s*\\|",

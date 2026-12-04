@@ -175,7 +175,9 @@ Contents: 1. Simplicity and complecting · 2. Information, data, and values ·
 - **Spot it:** no created/valid-from timestamps; status columns overwritten with no
   event history; "we'll mine the logs" as the history strategy; facts with no source
   (an imported price or a status nobody can trace to the person, job or feed that
-  recorded it).
+  recorded it); an agent's notes or rules log pasted whole into every prompt, so a
+  ruling that a later one replaced still reads as in force (keep the log, build the
+  current view from it).
 - **Language translation:** append-only event or fact tables, temporal tables,
   as-of queries, immutable object storage keys, audit tables as first-class data.
 - **Source:** The Value of Values; Deconstructing the Database; The Functional Database.
