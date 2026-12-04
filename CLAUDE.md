@@ -18,7 +18,7 @@ commands or the agent under `plugins/decomplect/`, `SKILL.single-file.md`) or
    go run ./evals --model <model from the last meta.json>
    ```
 
-   A full run is 40 sessions plus 120 grading sessions (3 per answer) and takes a while. Run it
+   A full run is 42 sessions plus 126 grading sessions (3 per answer) and takes a while. Run it
    in the background.
 3. Commit the new `evals/results/<timestamp>-<commit>/` folder in the same PR:
    only the final full run at the PR's last commit. Measurement runs along the
@@ -36,7 +36,8 @@ commands or the agent under `plugins/decomplect/`, `SKILL.single-file.md`) or
    - graders split on the same answer (votes like `2/3`): the assertion can be
      read two ways; reword it, or move it into a `checks` entry in code;
    - graders agree but the answers differ: the skill wording lets the model
-     drift; fix the skill text.
+     drift; fix the skill text. When the fix adds a sentence, look for one it makes
+     redundant and remove it, so the skill doesn't only grow.
    Then re-run that case 5 times to show it passes. Passing 3 of 3 proves little
    (a case that fails 1 run in 5 still passes 3 of 3 half the time), so a drop is
    never "noise" unless it passes 5 of 5 on the re-run.
