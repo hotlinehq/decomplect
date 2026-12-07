@@ -1004,10 +1004,8 @@ endpoint, event, message, table, config, CLI flag):
 
 ### G. Words (6.7)
 - [ ] Do names say what things are? Any codenames or puns hiding meaning?
-- [ ] Is a type or field named for the moment it was made or the step that made it
-      (`Finished`, `Streamed`, `Read`, `Done`, `Result`, `Output`), not for what it
-      holds? Name the thing (`CallRecord`, `Certificate`). Check first that the type
-      is needed at all (section C).
+- [ ] Is a type or field named for the moment it was made (`Finished`, `Streamed`,
+      `Done`), not for what it holds? (Review step 3.)
 - [ ] Is the same concept named differently, or one name used for two concepts?
 - [ ] Would a glossary entry help reviewers and newcomers?
 - [ ] If the repo keeps a glossary: does the change use a word it lists under

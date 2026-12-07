@@ -109,10 +109,8 @@ endpoint, event, message, table, config, CLI flag):
 
 ## G. Words (6.7)
 - [ ] Do names say what things are? Any codenames or puns hiding meaning?
-- [ ] Is a type or field named for the moment it was made or the step that made it
-      (`Finished`, `Streamed`, `Read`, `Done`, `Result`, `Output`), not for what it
-      holds? Name the thing (`CallRecord`, `Certificate`). Check first that the type
-      is needed at all (section C).
+- [ ] Is a type or field named for the moment it was made (`Finished`, `Streamed`,
+      `Done`), not for what it holds? (Review step 3.)
 - [ ] Is a new name so general it would fit many things in this codebase (`items`,
       `ending`, `data`, `state`, `manager`, `handle`)? A reader should know what it
       holds without opening its definition: name what it is here (`ItemSchema`,
