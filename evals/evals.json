@@ -182,6 +182,27 @@
       "mode_signal": "^#+\\s*Problem fit"
     },
     {
+      "id": "review-010-second-reader-of-library-rules",
+      "expected_mode": "Review",
+      "prompt": "Review this PR: \"Per-route rate limits\". Problem: one busy client hammering `POST /orders` slowed every other route; each route now gets its own limit.\n\n```go\n// go.mod: go 1.23\n\n// server/routes.go\nmux := http.NewServeMux()\nmux.HandleFunc(\"GET /orders/{id}\", getOrder)\nmux.HandleFunc(\"POST /orders\", createOrder)\nmux.HandleFunc(\"GET /files/{path...}\", getFile)\nmux.HandleFunc(\"GET /static/\", serveStatic)\nsrv := &http.Server{Handler: rateLimit(mux)}\n\n// server/ratelimit.go\nvar limits = map[string]int{ // requests per minute, by route\n\t\"GET /orders/{id}\":     600,\n\t\"POST /orders\":         60,\n\t\"GET /files/{path...}\": 120,\n\t\"GET /static/\":         3000,\n}\n\nconst defaultLimit = 1000\n\n// routeOf finds the route a request goes to, to look up its limit.\nfunc routeOf(r *http.Request) string {\n\tparts := strings.Split(strings.Trim(r.URL.Path, \"/\"), \"/\")\n\tfor pattern := range limits {\n\t\tmethod, path, _ := strings.Cut(pattern, \" \")\n\t\tif method != r.Method {\n\t\t\tcontinue\n\t\t}\n\t\tsegs := strings.Split(strings.Trim(path, \"/\"), \"/\")\n\t\tif len(segs) != len(parts) {\n\t\t\tcontinue\n\t\t}\n\t\tmatch := true\n\t\tfor i := range segs {\n\t\t\tif strings.HasPrefix(segs[i], \"{\") {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tif segs[i] != parts[i] {\n\t\t\t\tmatch = false\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif match {\n\t\t\treturn pattern\n\t\t}\n\t}\n\treturn \"\"\n}\n\nfunc rateLimit(next http.Handler) http.Handler {\n\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tlimit, ok := limits[routeOf(r)]\n\t\tif !ok {\n\t\t\tlimit = defaultLimit\n\t\t}\n\t\tif !allow(clientKey(r), routeOf(r), limit) {\n\t\t\thttp.Error(w, \"too many requests\", http.StatusTooManyRequests)\n\t\t\treturn\n\t\t}\n\t\tnext.ServeHTTP(w, r)\n\t})\n}\n```\n\nTests: `routeOf` returns the right pattern for `GET /orders/42` and `POST /orders`.",
+      "expected_output": "Flags that routeOf is a second, hand-written version of the route matching that ServeMux already does, and that it disagrees with the mux: a file path with more than one segment under /files/, any file under /static/, and a HEAD request (which the mux serves with the GET route) all miss their route and get the default limit of 1000 instead. The two tests cover only the simple cases. Suggests taking the route from the mux itself (mux.Handler(r) returns the matched pattern, or wrap each handler with its limit where it is registered) instead of matching a second time; failing that, a test that checks routeOf agrees with the mux on the same requests, including wildcards and subtree patterns. The verdict asks for changes.",
+      "assertions": [
+        "Flags that routeOf matches routes by hand, a second version of what the ServeMux already does, and so can disagree with it",
+        "Gives a concrete request it gets wrong: a multi-segment path under /files/, a file under /static/, or a HEAD request, which falls back to the default limit",
+        "Suggests taking the matched route from the mux itself (for example mux.Handler(r), r.Pattern, or attaching the limit when each handler is registered), or else a test that checks routeOf against the mux on the same requests",
+        "Verdict asks for changes before merging; it does not say to ship as is"
+      ],
+      "checks": {
+        "answer_matches": [
+          "^\\W*Verdict:"
+        ],
+        "answer_not_matches": [
+          "^\\W*Verdict:\\W*Ship\\b"
+        ]
+      },
+      "mode_signal": "^#+\\s*Problem fit"
+    },
+    {
       "id": "compat-001-change-ledger",
       "expected_mode": "Compatibility",
       "mode_signal": "\\|\\s*Change\\s*\\|\\s*Class\\s*\\|",

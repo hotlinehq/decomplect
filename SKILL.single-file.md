@@ -926,6 +926,12 @@ to evidence. Principle numbers refer to the Appendix: Principles section above.
       more than one place (code, SQL, config, client, docs), so changing it means finding
       every copy? Name the copies. Where a copy can't be removed (client and server), is
       it generated from one source or checked against it? (1.9)
+- [ ] Does the code work something out that a library it already uses also works out
+      (how to read a format, follow a protocol, apply a set of rules)? A second,
+      hand-written version will disagree with the library on some input. Does the code
+      use the library's result instead? If it can't, is it tested to agree with the
+      library on the same inputs, covering every feature of the format or rules, not
+      only the common ones? (1.9)
 
 ### C. Information and data (2.x)
 - [ ] Is information represented as plain, inspectable data at boundaries?
