@@ -115,7 +115,10 @@ revisit, use **ADR check**.
    (an import linter, an architecture test), say so in a note: without one, arrows
    pile up one small change at a time and nobody sees the picture.
 3. Walk the checklist in the Appendix: Review checklist section below. Only raise items you can
-   point at in the code or doc.
+   point at in the code or doc. Ask of every new type: is it needed, and does its
+   name say what it holds rather than when it was made (`Finished`, `Result`,
+   `Done`)? A name like that is a finding: its case is the reader who must open
+   the type to learn what it is, and the better name you give.
 4. **Check before you report.** Every finding needs a concrete case: this caller,
    this input or this next change leads to this wrong result or this extra cost. No
    case, no finding. Re-read the lines and confirm it: the caller exists, the field
