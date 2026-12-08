@@ -164,7 +164,7 @@
         "Flags that the whole notes file goes into every prompt, so a note that a later note replaced (for example the Friday rule or asking Jana) is still read as an instruction",
         "Suggests a way for a new note to replace or retire an earlier one, so that only the notes still in force go into the prompt",
         "Suggests recording who gave each note or when it was saved",
-        "Verdict asks for changes before merging; it does not say to ship as is"
+        "Verdict says the change should not merge as is: it asks for changes, or names findings to fix first (such as \"Fix 1 and 2 first\")"
       ],
       "checks": {
         "answer_matches": [

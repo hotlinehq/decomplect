@@ -289,7 +289,7 @@ folder) starts it. Follow the Appendix: Survey section below:
    stores, tests, accepted ADRs and the glossary. Find the expected load and say
    which load you assumed.
 2. Name the parts, what each owns, the state holders and the boundaries. Trace the
-   two to four main flows end to end. Draw the module graph from real imports.
+   two to four main flows end to end. Build the module graph from real imports.
 3. Go deep where a tangle costs the most (shared code, state holders and their
    writers, boundaries, published contracts, files that change together), not file
    by file. Walk the review checklist over those hotspots, and check them against
@@ -1073,9 +1073,9 @@ It is a one-shot report. It changes no code and writes no files.
   them (process, network, storage, queue).
 - Trace the two to four main flows end to end: where data comes in, what is
   stored, what goes out, and what happens on failure.
-- Draw the module graph from real imports, not folder names: one search for the
-  repo's own import path (or its `import`, `require`, `use` lines) gives every
-  arrow. Look for working parts (state or I/O) used as concrete types across
+- Build the module graph from real imports, not folder names, as a list of arrows
+  for your own use (don't draw it). One search for the repo's own import path (or
+  its `import`, `require`, `use` lines) gives every arrow. Look for working parts (state or I/O) used as concrete types across
   modules, interfaces declared by the module that provides them, modules with one
   user, modules mixing state with pure rules, and wiring spread outside the entry
   point. Read at most about ten suspect arrows, and report the pattern, not every
