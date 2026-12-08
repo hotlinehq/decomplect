@@ -37,6 +37,15 @@ to evidence. Principle numbers refer to `principles.md`.
 - [ ] Are there switch/match statements on type repeated in several places?
 - [ ] Do positional parameters, tuples, or column order carry meaning that names should carry?
 - [ ] Are modules "separated" in folders but mutually dependent on internals?
+- [ ] Does one module hold another module's working part (a type with state or I/O:
+      a client, a store, a recorder) as its concrete type, where a small interface,
+      declared by the module that uses it, would do? Does an interface's method take
+      or return a type of the module that provides it, so the user still imports the
+      provider? Plain values and pure rules can be imported directly. (1.2, 1.8)
+- [ ] Is a value passed through layers that never read it (`about []any`, `opts`,
+      `extra`), only to reach one at the bottom, such as a logger? Use the channel the
+      language gives for it (in Go, `context.Context` read by an `slog` handler), or
+      pass it only where it is read. (1.2, 7.3)
 - [ ] Is one piece of knowledge (a rule, limit, format, mapping or schema) written in
       more than one place (code, SQL, config, client, docs), so changing it means finding
       every copy? Name the copies. Where a copy can't be removed (client and server), is
@@ -51,6 +60,10 @@ to evidence. Principle numbers refer to `principles.md`.
 ## C. Information and data (2.x)
 - [ ] Is information represented as plain, inspectable data at boundaries?
 - [ ] Are there getter-only wrapper classes or mapping layers that only copy fields?
+- [ ] Does a type only bundle values that one call needs, with no meaning of its own
+      (a result struct handed straight to the next function), or copy another type
+      field for field? Pass the values as arguments, or use the one type. Ask it of
+      types the change keeps too: every type earns its place. (2.1, 1.9)
 - [ ] Are attribute names precise, consistent across modules and services, and namespaced where shared?
 - [ ] Is optionality modeled per operation, or are shapes full of nullable/Maybe fields?
 - [ ] Do consumers tolerate and pass through unknown fields?
@@ -96,6 +109,8 @@ endpoint, event, message, table, config, CLI flag):
 
 ## G. Words (6.7)
 - [ ] Do names say what things are? Any codenames or puns hiding meaning?
+- [ ] Is a type or field named for the moment it was made (`Finished`, `Streamed`,
+      `Done`), not for what it holds? (Review step 3.)
 - [ ] Is a new name so general it would fit many things in this codebase (`items`,
       `ending`, `data`, `state`, `manager`, `handle`)? A reader should know what it
       holds without opening its definition: name what it is here (`ItemSchema`,
@@ -108,6 +123,14 @@ endpoint, event, message, table, config, CLI flag):
 ## H. Size and generality (4.6)
 - [ ] Is new code specific where a generic function over data exists already?
 - [ ] Is a new abstraction justified by more than one use?
+- [ ] Does the change invent a shape where the language's standard library or its
+      style guides already have one (a home-made logger field, an options bag, an
+      error wrapper)? Use the idiom: a reader who knows the language then knows the
+      code. (4.6, 1.9)
+- [ ] Does a new module have only one user? Merge it into that user unless a second
+      is planned. Does one module mix state (a store, a connection, a clock) with
+      pure rules other modules import? Split the rules out, so importing a rule does
+      not pull in the state. (4.6, 1.5)
 - [ ] Is the change merging code that only *looks* alike but encodes different rules
       that change for different reasons? Similar text is not shared knowledge (1.9).
 - [ ] Could the change be smaller and more general?

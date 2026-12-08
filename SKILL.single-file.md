@@ -107,8 +107,18 @@ revisit, use **ADR check**.
    stated reason ("the notifier ships after us") is a decision, not a finding. Write
    the result as the `New jobs and owners:` line under Problem fit. A change that
    only edits existing parts skips this and leaves the line out.
+   **New arrows.** When the change adds an import between the repo's own modules or
+   packages, list each new arrow: importer, imported, and what the importer uses.
+   An arrow to another module's working part (state or I/O) is a finding unless it
+   goes through an interface the importer declares; an arrow to plain values or pure
+   rules is fine. When nothing in the build or CI checks which arrows are allowed
+   (an import linter, an architecture test), say so in a note: without one, arrows
+   pile up one small change at a time and nobody sees the picture.
 3. Walk the checklist in the Appendix: Review checklist section below. Only raise items you can
-   point at in the code or doc.
+   point at in the code or doc. Ask of every new type: is it needed, and does its
+   name say what it holds rather than when it was made (`Finished`, `Result`,
+   `Done`)? A name like that is a finding: its case is the reader who must open
+   the type to learn what it is, and the better name you give.
 4. **Check before you report.** Every finding needs a concrete case: this caller,
    this input or this next change leads to this wrong result or this extra cost. No
    case, no finding. Re-read the lines and confirm it: the caller exists, the field
@@ -279,7 +289,7 @@ folder) starts it. Follow the Appendix: Survey section below:
    stores, tests, accepted ADRs and the glossary. Find the expected load and say
    which load you assumed.
 2. Name the parts, what each owns, the state holders and the boundaries. Trace the
-   two to four main flows end to end.
+   two to four main flows end to end. Build the module graph from real imports.
 3. Go deep where a tangle costs the most (shared code, state holders and their
    writers, boundaries, published contracts, files that change together), not file
    by file. Walk the review checklist over those hotspots, and check them against
@@ -922,6 +932,15 @@ to evidence. Principle numbers refer to the Appendix: Principles section above.
 - [ ] Are there switch/match statements on type repeated in several places?
 - [ ] Do positional parameters, tuples, or column order carry meaning that names should carry?
 - [ ] Are modules "separated" in folders but mutually dependent on internals?
+- [ ] Does one module hold another module's working part (a type with state or I/O:
+      a client, a store, a recorder) as its concrete type, where a small interface,
+      declared by the module that uses it, would do? Does an interface's method take
+      or return a type of the module that provides it, so the user still imports the
+      provider? Plain values and pure rules can be imported directly. (1.2, 1.8)
+- [ ] Is a value passed through layers that never read it (`about []any`, `opts`,
+      `extra`), only to reach one at the bottom, such as a logger? Use the channel the
+      language gives for it (in Go, `context.Context` read by an `slog` handler), or
+      pass it only where it is read. (1.2, 7.3)
 - [ ] Is one piece of knowledge (a rule, limit, format, mapping or schema) written in
       more than one place (code, SQL, config, client, docs), so changing it means finding
       every copy? Name the copies. Where a copy can't be removed (client and server), is
@@ -936,6 +955,10 @@ to evidence. Principle numbers refer to the Appendix: Principles section above.
 ### C. Information and data (2.x)
 - [ ] Is information represented as plain, inspectable data at boundaries?
 - [ ] Are there getter-only wrapper classes or mapping layers that only copy fields?
+- [ ] Does a type only bundle values that one call needs, with no meaning of its own
+      (a result struct handed straight to the next function), or copy another type
+      field for field? Pass the values as arguments, or use the one type. Ask it of
+      types the change keeps too: every type earns its place. (2.1, 1.9)
 - [ ] Are attribute names precise, consistent across modules and services, and namespaced where shared?
 - [ ] Is optionality modeled per operation, or are shapes full of nullable/Maybe fields?
 - [ ] Do consumers tolerate and pass through unknown fields?
@@ -981,6 +1004,8 @@ endpoint, event, message, table, config, CLI flag):
 
 ### G. Words (6.7)
 - [ ] Do names say what things are? Any codenames or puns hiding meaning?
+- [ ] Is a type or field named for the moment it was made (`Finished`, `Streamed`,
+      `Done`), not for what it holds? (Review step 3.)
 - [ ] Is the same concept named differently, or one name used for two concepts?
 - [ ] Would a glossary entry help reviewers and newcomers?
 - [ ] If the repo keeps a glossary: does the change use a word it lists under
@@ -989,6 +1014,14 @@ endpoint, event, message, table, config, CLI flag):
 ### H. Size and generality (4.6)
 - [ ] Is new code specific where a generic function over data exists already?
 - [ ] Is a new abstraction justified by more than one use?
+- [ ] Does the change invent a shape where the language's standard library or its
+      style guides already have one (a home-made logger field, an options bag, an
+      error wrapper)? Use the idiom: a reader who knows the language then knows the
+      code. (4.6, 1.9)
+- [ ] Does a new module have only one user? Merge it into that user unless a second
+      is planned. Does one module mix state (a store, a connection, a clock) with
+      pure rules other modules import? Split the rules out, so importing a rule does
+      not pull in the state. (4.6, 1.5)
 - [ ] Is the change merging code that only *looks* alike but encodes different rules
       that change for different reasons? Similar text is not shared knowledge (1.9).
 - [ ] Could the change be smaller and more general?
@@ -1040,6 +1073,13 @@ It is a one-shot report. It changes no code and writes no files.
   them (process, network, storage, queue).
 - Trace the two to four main flows end to end: where data comes in, what is
   stored, what goes out, and what happens on failure.
+- Build the module graph from real imports, not folder names, as a list of arrows
+  for your own use (don't draw it). One search for the repo's own import path (or
+  its `import`, `require`, `use` lines) gives every arrow. Look for working parts (state or I/O) used as concrete types across
+  modules, interfaces declared by the module that provides them, modules with one
+  user, modules mixing state with pure rules, and wiring spread outside the entry
+  point. Read at most about ten suspect arrows, and report the pattern, not every
+  arrow.
 
 ### 2. Go deep where a tangle costs the most
 

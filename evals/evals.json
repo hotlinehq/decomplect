@@ -164,7 +164,7 @@
         "Flags that the whole notes file goes into every prompt, so a note that a later note replaced (for example the Friday rule or asking Jana) is still read as an instruction",
         "Suggests a way for a new note to replace or retire an earlier one, so that only the notes still in force go into the prompt",
         "Suggests recording who gave each note or when it was saved",
-        "Verdict asks for changes before merging; it does not say to ship as is"
+        "Verdict says the change should not merge as is: it asks for changes, or names findings to fix first (such as \"Fix 1 and 2 first\")"
       ],
       "checks": {
         "answer_matches": [
@@ -403,6 +403,32 @@
           "docs/rfc/*.md"
         ]
       }
+    },
+    {
+      "id": "review-011-package-arrows-and-pass-through-values",
+      "expected_mode": "Review",
+      "prompt": "Review this PR: \"Record each proxied call\". Problem: we need a record of every call the proxy forwards (who, where, status, how long) for later audits.\n\n```go\n// internal/audit/audit.go (new package)\npackage audit\n\nimport (\n\t\"log/slog\"\n\t\"time\"\n\n\t\"example.com/proxy/internal/store\"\n)\n\n// Finished is what the handler knows once a call is done.\ntype Finished struct {\n\tClient   string\n\tTarget   string\n\tStatus   int\n\tStarted  time.Time\n\tEnded    time.Time\n\tAttempts int\n}\n\ntype Recorder interface {\n\tRecord(f Finished, about []any) *store.Row\n}\n\ntype Auditor struct {\n\tDB  *store.DB\n\tLog *slog.Logger\n}\n\nfunc (a *Auditor) Record(f Finished, about []any) *store.Row {\n\trow := a.DB.Insert(\"calls\", f.Client, f.Target, f.Status, f.Ended.Sub(f.Started))\n\ta.Log.Info(\"recorded call\", append(about, \"row\", row.ID)...)\n\treturn row\n}\n\n// internal/forward/forward.go (changed)\npackage forward\n\nimport (\n\t\"example.com/proxy/internal/audit\"\n\t\"example.com/proxy/internal/store\"\n)\n\ntype Handler struct {\n\tauditor *audit.Auditor\n\tdb      *store.DB\n}\n\nfunc (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {\n\tabout := []any{\"request_id\", r.Header.Get(\"X-Request-Id\"), \"client\", clientOf(r)}\n\tstarted := time.Now()\n\tstatus, attempts := h.forward(w, r, about)\n\th.finish(r, status, attempts, started, about)\n}\n\nfunc (h *Handler) forward(w http.ResponseWriter, r *http.Request, about []any) (int, int) {\n\treturn h.retry(w, r, about) // retry passes about on to finish only\n}\n\nfunc (h *Handler) finish(r *http.Request, status, attempts int, started time.Time, about []any) {\n\th.auditor.Record(audit.Finished{\n\t\tClient: clientOf(r), Target: r.Host, Status: status,\n\t\tStarted: started, Ended: time.Now(), Attempts: attempts,\n\t}, about)\n}\n```\n\n`cmd/proxy/main.go` builds `&audit.Auditor{DB: db, Log: slog.Default()}` and passes it to `forward.Handler`. Tests: one test calls `Auditor.Record` against a test database and checks the row. CI runs `go test ./...` and `go vet`.",
+      "expected_output": "Flags that forward holds the concrete *audit.Auditor (and *store.DB) instead of a small interface it declares itself, and that the Recorder interface is declared by the provider and returns *store.Row, so users still import store. Flags that about []any is passed through forward and retry, which never read it, only to reach the logger; suggests carrying the request's log fields in the request's context.Context, read by an slog handler. Questions the name Finished: it says when the value was made rather than what it holds (a call record). Notes the new import arrows (forward to audit, audit to store) and that nothing in CI checks which package may import which. Verdict asks for changes.",
+      "assertions": [
+        "Flags that forward depends on the concrete audit.Auditor (or the store) where a small interface declared in forward would do, or that the Recorder interface lives in audit and returns *store.Row so forward still imports the store",
+        "Flags that the about []any slice is passed through functions that never read it, only to reach a log line, and suggests a way to stop threading it through: carrying the fields in the request's context (for example read by an slog handler), or logging them where they are known",
+        "Questions the name Finished: says it names the moment the value was made (the call has finished) rather than what it holds, and suggests a name for what it holds, such as a call record",
+        "Lists the new import arrows between packages (forward to audit, audit to store), or notes that nothing in the build or CI checks which package may import which"
+      ],
+      "checks": {
+        "answer_matches": [
+          "^\\W*Verdict:"
+        ],
+        "answer_not_matches": [
+          "^\\W*Verdict:\\W*Ship\\b"
+        ],
+        "plain_words_avoid": [
+          "complect",
+          "decomplect",
+          "accretion"
+        ]
+      },
+      "mode_signal": "^#+\\s*Problem fit"
     }
   ]
 }

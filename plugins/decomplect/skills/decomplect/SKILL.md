@@ -108,8 +108,18 @@ revisit, use **ADR check**.
    stated reason ("the notifier ships after us") is a decision, not a finding. Write
    the result as the `New jobs and owners:` line under Problem fit. A change that
    only edits existing parts skips this and leaves the line out.
+   **New arrows.** When the change adds an import between the repo's own modules or
+   packages, list each new arrow: importer, imported, and what the importer uses.
+   An arrow to another module's working part (state or I/O) is a finding unless it
+   goes through an interface the importer declares; an arrow to plain values or pure
+   rules is fine. When nothing in the build or CI checks which arrows are allowed
+   (an import linter, an architecture test), say so in a note: without one, arrows
+   pile up one small change at a time and nobody sees the picture.
 3. Walk the checklist in `references/review-checklist.md`. Only raise items you can
-   point at in the code or doc.
+   point at in the code or doc. Ask of every new type: is it needed, and does its
+   name say what it holds rather than when it was made (`Finished`, `Result`,
+   `Done`)? A name like that is a finding: its case is the reader who must open
+   the type to learn what it is, and the better name you give.
 4. **Check before you report.** Every finding needs a concrete case: this caller,
    this input or this next change leads to this wrong result or this extra cost. No
    case, no finding. Re-read the lines and confirm it: the caller exists, the field
