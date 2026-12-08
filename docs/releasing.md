@@ -52,7 +52,10 @@ claude plugin validate .
 `scripts/build-skill-zip.sh` writes `dist/decomplect-skill-<version>.zip` (or the path
 you pass). It holds one folder, `decomplect/`, with `SKILL.md`, `references/`,
 `LICENSE` and `NOTICE`, the layout claude.ai expects under Settings > Capabilities >
-Skills. The commands and the agent are Claude Code only and are not in it. Files are
+Skills. The zipped `SKILL.md` carries the release in its frontmatter
+(`metadata.version`), taken from `plugin.json`. claude.ai does not show that field:
+the "v1", "v2" it shows count uploads of the skill, so a fresh upload of 0.2.0 still
+reads "v1". Plugin installs show the `plugin.json` version. The commands and the agent are Claude Code only and are not in it. Files are
 added in sorted order with a fixed date, so the same files give the same zip.
 
 ## Anthropic's plugin directory
