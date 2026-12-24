@@ -30,6 +30,10 @@ borderline case and borrowed words draw on a conference talk on agentic AI and
 ontologies ([video](https://www.youtube.com/watch?v=438fSpJ-FjE)). No text from it is
 reproduced here.
 
+The review's list of the PR's claims checked against the code was inspired by Rey
+Rodrigues's [MeatFirewall](https://github.com/reyrodrigues/MeatFirewall) (AGPL-3.0).
+No text or code from it is reproduced here.
+
 | Talk | Year | Main themes used | Video |
 |---|---|---|---|
 | Design in Practice | 2023 | phases, problem statement, decision matrix, words, glossary | https://www.youtube.com/watch?v=c5QF2HjHLSE |

@@ -25,6 +25,8 @@ Working rules:
   every changed function, field, type or table, internal ones too. Say which load you
   assumed.
 - Start by finding the problem statement. If there isn't one, that is the first finding.
+- Check what the PR title, description and commit messages say about the change against
+  the code, and report each claim as true, false or can't tell (Review step 1).
 - No concrete case, no finding: re-read the lines and confirm the caller, input or next
   change that goes wrong before reporting it. Number findings across severities and end
   with the Verdict and Not checked lines.

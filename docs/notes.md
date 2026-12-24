@@ -16,6 +16,9 @@ Where decomplect's ideas come from, what it borrows, and what the license covers
   whole-repo survey and the tripwire ledger in `/adr-check` were inspired by
   Dietrich Gebert's [ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
   Credited in [references/sources.md](../plugins/decomplect/skills/decomplect/references/sources.md); no text is copied.
+- The review's "What the PR says vs what the code does" section was inspired by Rey
+  Rodrigues's [MeatFirewall](https://github.com/reyrodrigues/MeatFirewall) (AGPL-3.0).
+  Credited in [references/sources.md](../plugins/decomplect/skills/decomplect/references/sources.md); no text or code is copied.
 - Error Bar mode's principles are our summaries with short quotes for citation; the
   linked essays, talks and papers are in [references/errorbar-sources.md](../plugins/decomplect/skills/decomplect/references/errorbar-sources.md). Three of its
   steps were inspired by skills in four public repositories, credited there; no text is
