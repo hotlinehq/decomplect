@@ -85,6 +85,13 @@ revisit, use **ADR check**.
    "Reviewing against ADRs" in the Appendix: ADRs section below) and flag contradictions.
    If it keeps a glossary, check the change's names against it
    (the Appendix: Glossary section below).
+   **Claims.** List what the PR says about its own change, from the title,
+   description and commit messages: what it does, what it leaves alone, what the
+   tests cover. Check each against the code: **true** (you found the lines that do
+   it), **false** (the code does otherwise, or the diff holds a change the claim
+   rules out) or **can't tell** (it rests on something you can't see: code not
+   shown is not proof). A false claim is also a finding. So is a behaviour change
+   the PR never mentions.
 2. Read the change and the code it touches, not only the diff. For every changed
    function, field, type, message or table, grep its callers and readers, internal
    ones too: a change can break code it does not touch. Trace where data comes in,
@@ -170,6 +177,9 @@ Lead with the outcome in one or two plain sentences, with no label (the
 `Verdict:` label belongs to the closing line only). Then:
 
 ```
+## What the PR says vs what the code does
+- "<claim, quoted or shortened>": **<true | false | can't tell>**, <what the code does, in a few plain words; for false, the finding number>
+
 ## Problem fit
 <Is a problem stated? Does the change solve that problem and not merely add a feature?>
 Load assumed: <one person running a script | <N> requests/s | many workers ...>
@@ -194,13 +204,20 @@ Verdict: <Ship. | Fix 1 and 3 first. | Rethink before building: <why, in a few w
 Not checked: <one line: what mattered that you could not read, run or confirm>
 ```
 
+Keep **What the PR says vs what the code does** to the claims a reader would rely on
+when merging, at most six, one line each, no jargon. Leave the section out when the
+change makes no claims about code: a design doc, or a diff with no description or
+commit message. The stated problem ("support gets tickets about this") is not a claim
+about the code.
+
 Number findings 1, 2, 3 across all severities, most severe first (a missing problem statement still comes first), so the person can
 say "fix 2 and 5". End with the Verdict line, and the Not checked line whenever
 something that mattered went unchecked. Not checked is one line that names what
 you could not read or run (for example "callers outside this diff"). It is not
 a to-do list: no "grep for X before merging", no "if any exist, ...", no
 questions about inputs. A worry it would need to explain is a finding with a
-concrete case, or nothing. Nothing found: the opening sentence, Problem fit,
+concrete case, or nothing. Nothing found: the opening sentence, the claims
+(when there are any), Problem fit,
 `Nothing to untangle. Ship.` under Findings, What is already simple, one line on
 what you checked, then `Verdict: Ship.` as the closing line (and Not checked if needed).
 Nothing else: no Questions section, no "things to check", no optional nits, no
